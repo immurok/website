@@ -12,3 +12,11 @@
 # Kickstarter shipping top-up form: reachable by link only, never indexed.
 /ks-shipping/*
   X-Robots-Tag: noindex, nofollow, noarchive
+
+# Customs clearance data form for backers: link-only, never indexed.
+/customs-clearance-data/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
+# Parcel tracking lookup for backers: link-only, never indexed.
+/track/*
+  X-Robots-Tag: noindex, nofollow, noarchive

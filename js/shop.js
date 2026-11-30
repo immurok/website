@@ -148,7 +148,7 @@
     var q = clampQty(qty);
     return { options: country.options.map(function (o) {
       return { kind: o.kind,
-               label: (o.kind === 'priority' ? 'Priority' : 'Tracked') + ' · ' + o.eta[0] + '–' + o.eta[1] + ' business days',
+               label: (o.kind === 'priority' ? 'Priority' : 'Tracked') + ' · ' + o.eta[0] + '–' + o.eta[1] + ' business days in transit',
                usd: optionPrice(o, q), eta: o.eta };
     }) };
   }
@@ -498,9 +498,13 @@
             shipBox.hidden = true;
           } else {
             var s = shippingSummary(country, c.qty);
-            var lines = s.options.map(function (o) {
+            // Buyers read the transit estimate as a delivery date, so it never
+            // appears without the pre-order sentence directly above it.
+            var lines = ['<div class="buy-shipping-lead">Pre-order: ships in <strong>about 30 days</strong>. '
+                         + 'The estimates below are transit time after it ships, not from today.</div>'];
+            lines = lines.concat(s.options.map(function (o) {
               return '<div>Shipping <strong>' + money(o.usd) + '</strong> · ' + o.label + '</div>';
-            });
+            }));
             // Policy: say who pays, never guess how much. estimateImportCharges
             // stays available for internal checks but is not shown to buyers.
             if (country.taxIncluded) lines.push('<div>Import taxes included in shipping.</div>');

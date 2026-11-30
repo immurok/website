@@ -28,7 +28,11 @@ SKIP_DIRS = {'.wrangler', '.git', '3d', 'blog-src', 'tools', 'css', 'js', 'img',
              'fw', 'manual', 'doc', 'functions',
              # Kickstarter shipping top-up: reached by the link we send backers
              # only (noindex meta + X-Robots-Tag + robots.txt disallow).
-             'ks-shipping'}
+             'ks-shipping',
+             # Customs clearance data form: link-only, sent to backers.
+             'customs-clearance-data',
+             # Parcel tracking lookup: link-only, sent to backers.
+             'track'}
 
 # The translated FAQ pages form one hreflang cluster with the homepage.
 # Directory name -> hreflang value; Chinese needs a script subtag that a

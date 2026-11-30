@@ -1643,6 +1643,119 @@ img.nav-logo-mark { display: none; }
   padding: 6px 12px;
   margin: 0 0 16px;
 }
+/* ── Pre-order status track ──
+   The buy flow's one job here is to stop "6-10 business days" being read as
+   "it arrives next week". This card sits directly above the CTA and says, in
+   order: we are not in stock, the batch in front of yours is already going
+   out, yours ships in about 30 days. Steps are marked with .is-done /
+   .is-current; the connector is drawn by the step it leaves from, so the
+   geometry survives the switch to the stacked mobile layout. */
+.preorder-status {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  padding: 18px 18px 16px;
+  margin: 0 0 20px;
+}
+.preorder-status-head {
+  margin: 0 0 20px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.preorder-status-head strong { color: var(--text); }
+.preorder-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-deep);
+  background: var(--green-soft);
+  border-radius: var(--radius-pill);
+  padding: 4px 9px;
+  margin-right: 8px;
+}
+.preorder-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.preorder-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+/* Connector to the next dot. Next dot centre sits one gap plus half this
+   step's width past our right edge, hence the negative right offset. */
+.preorder-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 13px);
+  right: calc(-50% + 3px);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+.preorder-step.is-done:not(:last-child)::before { background: var(--green); }
+.preorder-step-dot {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 3px solid var(--border-strong);
+  margin-bottom: 11px;
+}
+.preorder-step.is-done .preorder-step-dot { background: var(--green); border-color: var(--green); }
+.preorder-step.is-current .preorder-step-dot {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 0 5px rgba(27, 237, 67, 0.22);
+}
+.preorder-step-label { font-size: 0.82rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+.preorder-step-sub { font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; }
+.preorder-step:not(.is-done):not(.is-current) .preorder-step-label { color: var(--text-muted); font-weight: 500; }
+.preorder-status-foot {
+  margin: 18px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.preorder-status-foot a { color: var(--text-secondary); text-decoration: underline; text-underline-offset: 2px; }
+/* Three columns of two-line labels get unreadable on a phone; stack them and
+   run the connector down the left gutter instead. */
+@media (max-width: 560px) {
+  .preorder-track { grid-template-columns: 1fr; gap: 0; }
+  .preorder-step {
+    display: grid;
+    grid-template-columns: 17px 1fr;
+    column-gap: 13px;
+    text-align: left;
+    padding-bottom: 16px;
+  }
+  .preorder-step:last-child { padding-bottom: 0; }
+  .preorder-step:not(:last-child)::before {
+    top: 24px;
+    bottom: -4px;
+    left: 7px;
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+  .preorder-step-dot { grid-row: span 2; align-self: start; margin-bottom: 0; }
+  .preorder-step-label, .preorder-step-sub { grid-column: 2; }
+}
+
 .product-title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 2.8rem);
@@ -1952,6 +2065,145 @@ body.order-open { overflow: hidden; }
 .ks-form .qty-value.ks-amount::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ks-form .qty-value.ks-amount:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .ks-form .buy-btn:disabled { opacity: 0.7; cursor: default; }
+
+/* Most backers owe nothing: a loud notice above the form, and a confirm
+   dialog (two required boxes) between the submit button and checkout. */
+.ks-warning {
+  max-width: 480px;
+  margin: 0 auto 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid #b42318;
+  border-radius: var(--radius-sm);
+  background: #fef3f2;
+  color: #7a271a;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.ks-warning p { margin: 0; }
+.ks-warning-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem !important; }
+.ks-confirm {
+  width: calc(100% - 32px);
+  max-width: 460px;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  margin: auto; /* the global reset zeroes the UA centring margin */
+  padding: 1.5rem;
+  border: 2px solid #b42318;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text);
+}
+/* Browsers without showModal() get the [open] attribute only. */
+.ks-confirm[open]:not(:modal) { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 1000; }
+.ks-confirm::backdrop { background: rgba(13, 20, 14, 0.6); }
+.ks-confirm-title { margin: 0 0 0.6rem; font-size: 1.25rem; line-height: 1.3; }
+.ks-confirm-lead {
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: #fef3f2;
+  color: #7a271a;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.ks-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.ks-check input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0.12rem 0 0; accent-color: #b42318; }
+.ks-confirm-actions { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.ks-confirm-actions .btn { width: 100%; justify-content: center; text-align: center; }
+.ks-confirm-ok:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Customs clearance data (/customs-clearance-data/): two-step form. */
+.cc-form { margin-top: 0; max-width: 520px; margin-left: auto; margin-right: auto; }
+.cc-form .buy-field { font-size: 0.85rem; }
+.cc-form .buy-field[hidden], .cc-form [hidden] { display: none !important; }
+.cc-form .buy-field input[aria-invalid="true"], .cc-form .buy-field select[aria-invalid="true"] { border-color: #b42318; }
+.cc-form .buy-taxid-hint a, .cc-form .buy-note a, .cc-noscript a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.cc-form .buy-taxid-error:not([data-error]) { color: #b42318; }
+.cc-form .cc-error { color: #b42318; }
+.cc-panel { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.cc-legend { padding: 0; margin: 0 0 0.25rem; font-family: var(--font-display, inherit); font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.cc-steps { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; gap: 1.25rem; font-size: 0.8rem; color: var(--text-muted); }
+.cc-step { display: flex; align-items: center; gap: 0.45rem; }
+.cc-step span { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--border-strong); font-size: 0.75rem; font-weight: 600; }
+.cc-step.is-current { color: var(--text); font-weight: 500; }
+.cc-step.is-current span { background: var(--text); border-color: var(--text); color: var(--bg); }
+.cc-step.is-done span { background: var(--green); border-color: var(--green); color: #0a0a0a; }
+.cc-countries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.cc-country { position: relative; display: flex; flex-direction: column; gap: 0.1rem; padding: 0.8rem 0.9rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.cc-country:hover { border-color: var(--text-muted); }
+.cc-country input { position: absolute; opacity: 0; pointer-events: none; }
+.cc-country-name { font-weight: 500; color: var(--text); font-size: 0.95rem; }
+.cc-country-local { font-size: 0.78rem; color: var(--text-muted); }
+.cc-country:has(input:checked) { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.cc-country:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.cc-note { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-muted); padding: 0.6rem 0.75rem; border-radius: var(--radius-sm); background: var(--bg-alt); }
+.cc-warning { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; font-size: 0.85rem; line-height: 1.5; color: #9a3412; padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); background: #fff4e5; border: 1px solid #fdba74; border-left: 3px solid #f97316; }
+.cc-warning strong { color: #c2410c; font-weight: 600; }
+.cc-warning-text { margin: 0; }
+.cc-lang-toggle { align-self: flex-end; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.6rem; border: 1px solid #fdba74; border-radius: 999px; background: #fff; color: #c2410c; font: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; }
+.cc-lang-toggle:hover { background: #ffedd5; border-color: #f97316; }
+.cc-lang-toggle:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+.cc-lang-toggle[hidden] { display: none; }
+.cc-actions { display: flex; gap: 0.6rem; }
+.cc-actions .cc-back { flex: 0 0 auto; }
+.cc-actions .cc-submit { flex: 1 1 auto; }
+.cc-form .buy-btn:disabled { opacity: 0.5; cursor: default; }
+.cc-done { padding: 1.1rem 1.2rem; border-radius: var(--radius-sm); background: var(--bg-alt); border-left: 3px solid var(--green); }
+.cc-done h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+.cc-done p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--text-muted); }
+.cc-noscript { text-align: center; color: var(--text-muted); }
+.cc-country:has(input[value="OTHER"]) { grid-column: 1 / -1; }
+@media (max-width: 420px) { .cc-countries { grid-template-columns: 1fr; } }
+/* Parcel tracking lookup (/track/): the form reuses .cc-form, results below. */
+/* `.buy-field { display: flex }` would otherwise override the [hidden] attr */
+.trk-form .buy-field[hidden] { display: none; }
+.trk-results { max-width: 520px; margin: 1.5rem auto 0; display: flex; flex-direction: column; gap: 1.5rem; }
+.trk-results[hidden] { display: none; }
+.trk-order { display: flex; flex-direction: column; gap: 0.75rem; }
+.trk-order-id { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.04em; color: var(--text-muted); }
+.trk-parcel { padding: 1rem 1.1rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+.trk-parcel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.trk-number { margin: 0; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.trk-label { font-size: 0.72rem; color: var(--text-muted); }
+.trk-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.95rem; color: var(--text); overflow-wrap: anywhere; }
+.trk-badge { flex: 0 0 auto; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 500; border: 1px solid var(--border-strong); color: var(--text); }
+.trk-badge.is-delivered { background: var(--green); border-color: var(--green); color: #0a0a0a; }
+.trk-meta { margin: 0.35rem 0 0; font-size: 0.8rem; color: var(--text-muted); }
+.trk-empty { margin: 0.85rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--text-muted); }
+.trk-events { list-style: none; margin: 1rem 0 0; padding: 0; }
+.trk-event { position: relative; padding: 0 0 1rem 1.25rem; border-left: 1px solid var(--border-strong); margin-left: 0.3rem; }
+.trk-event:last-child { padding-bottom: 0; border-left-color: transparent; }
+.trk-event::before { content: ""; position: absolute; left: -0.3rem; top: 0.35rem; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--border-strong); }
+.trk-event.is-latest::before { background: var(--green); }
+.trk-event-text { margin: 0; font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); overflow-wrap: anywhere; }
+.trk-event.is-latest .trk-event-text { color: var(--text); font-weight: 500; }
+.trk-event-meta { margin: 0.15rem 0 0; font-size: 0.76rem; color: var(--text-muted); }
+.trk-note { max-width: 520px; margin: 1.5rem auto 0; text-align: center; }
+.trk-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+/* Pre-order banner at the top of the order panel. The per-country transit
+   estimate below it is the line buyers misread as a delivery date, so the
+   panel has to say "not in stock" before they get there. */
+.order-preorder {
+  margin: 0 0 16px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--green-soft);
+  border: 1px solid rgba(27, 237, 67, 0.4);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.order-preorder strong { color: var(--text); }
+.buy-shipping-lead { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
 .buy-shipping {
   font-size: 0.85rem;
   color: var(--text);

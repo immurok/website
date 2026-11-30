@@ -1,0 +1,41 @@
+<!--meta
+{
+  "path": "/track/",
+  "title": "Track your reward | immurok",
+  "description": "Kickstarter backers: look up where your immurok IK-1 is with your tracking number, or your PledgeBox ID and name.",
+  "crumb": "Track your reward",
+  "noindex": true,
+  "scripts": ["/js/track.js"]
+}
+-->
+  <section class="page-hero">
+    <p class="page-eyebrow">Kickstarter backers</p>
+    <h1>Track your reward</h1>
+    <p class="page-lead">Enter your tracking number to see where your immurok IK-1 is. No tracking number yet? Use your PledgeBox ID and your name.</p>
+  </section>
+
+  <section class="section">
+    <div class="container-sm">
+      <noscript><p class="cc-noscript">This page needs JavaScript. You can also email <a href="mailto:hello@immurok.com">hello@immurok.com</a> and we will look it up for you.</p></noscript>
+
+      <form class="buy-form cc-form trk-form" id="trk-form" novalidate data-endpoint="/api/track">
+        <label class="buy-field">
+          <span>Tracking number or PledgeBox ID</span>
+          <input type="text" name="q" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="LP001234567CN or PBID…" aria-describedby="trk-hint">
+          <p class="buy-taxid-hint" id="trk-hint">The tracking number is in your shipping email. Your PledgeBox ID starts with PBID and is in the emails PledgeBox sent you.</p>
+          <p class="buy-taxid-error cc-error" data-error="q" role="alert" hidden></p>
+        </label>
+        <label class="buy-field" id="trk-name-field" hidden>
+          <span>Your name</span>
+          <input type="text" name="name" autocomplete="name" spellcheck="false" maxlength="100" placeholder="First name, last name or both" aria-describedby="trk-name-hint">
+          <p class="buy-taxid-hint" id="trk-name-hint">The name on your shipping address. We ask for it so nobody else can look up your order by its PledgeBox ID.</p>
+          <p class="buy-taxid-error cc-error" data-error="name" role="alert" hidden></p>
+        </label>
+        <button type="submit" class="btn btn-primary btn-cta buy-btn trk-submit">Track</button>
+      </form>
+
+      <div class="trk-results" id="trk-results" aria-live="polite" hidden></div>
+
+      <p class="buy-note trk-note">Tracking can take a few days to show its first update after a parcel leaves our warehouse. Questions? Email <a href="mailto:hello@immurok.com">hello@immurok.com</a>.</p>
+    </div>
+  </section>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok の価格・購入方法・対応OS｜Mac / Windows / Linux 用ワイヤレス指紋キー</title>
   <meta name="description" content="immurok の価格（US$69）、購入方法、発送国、対応OS、セキュリティ、サブスクの有無、リセット方法をまとめました。">
@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
-          "availabilityStarts": "2026-12-01",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -205,7 +205,15 @@
             "name": "Mac 用の単体の Touch ID はありますか",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149〜199、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。"
+              "text": "Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149+、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Touch ID と併用できますか",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。ただし、Touch ID が有効な間は Touch ID でしか通らない確認が一部あります。パスキーでのサインイン、Safari のパスワード自動入力、それに Chrome のように Touch ID を直接要求するアプリは Apple 自身のセンサーしか受け付けないため、immurok では承認できません。MacBook のふたを閉じるか、Touch ID 搭載 Magic Keyboard の接続を切ると Touch ID が使えない状態になり、これらの確認はパスワード入力に切り替わります。それ以外はそのまま併用でき、オフにするものはありません。immurok を入れても Touch ID の動作は変わらず、画面ロックの解除と管理者承認はどちらでも通ります。SSH と Git の署名、パスワードマネージャーの解除、TOTP コードは、どちらの場合も immurok を通ります。"
             }
           },
           {
@@ -270,7 +278,7 @@
           <tr><td>サイズ</td><td>44 × 44 × 14.2 mm、約 40 g</td></tr>
           <tr><td>対応 OS</td><td>macOS 13 以降、Windows 10/11、Linux</td></tr>
         </table>
-        <p><strong>価格：US$69（買い切り）。予約受付中、2026 年 12 月発送予定。</strong></p>
+        <p><strong>価格：US$69（買い切り）。予約販売で在庫はなく、いまのご注文は約 30 日後の出荷です。</strong></p>
         <p><a class="btn btn-primary" href="https://immurok.com/ik-1/">今すぐ購入 · US$69</a></p>
       </div>
 
@@ -326,7 +334,11 @@
         </details>
         <details class="faq-item">
           <summary>Mac 用の単体の Touch ID はありますか</summary>
-          <p>Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149〜199、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。</p>
+          <p>Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149+、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。</p>
+        </details>
+        <details class="faq-item">
+          <summary>Touch ID と併用できますか</summary>
+          <p>はい。ただし、Touch ID が有効な間は Touch ID でしか通らない確認が一部あります。パスキーでのサインイン、Safari のパスワード自動入力、それに Chrome のように Touch ID を直接要求するアプリは Apple 自身のセンサーしか受け付けないため、immurok では承認できません。MacBook のふたを閉じるか、Touch ID 搭載 Magic Keyboard の接続を切ると Touch ID が使えない状態になり、これらの確認はパスワード入力に切り替わります。それ以外はそのまま併用でき、オフにするものはありません。immurok を入れても Touch ID の動作は変わらず、画面ロックの解除と管理者承認はどちらでも通ります。SSH と Git の署名、パスワードマネージャーの解除、TOTP コードは、どちらの場合も immurok を通ります。</p>
         </details>
         <details class="faq-item">
           <summary>サブスクリプションは必要ですか</summary>
@@ -407,6 +419,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=2dddd6bc"></script>
 </body>
 </html>

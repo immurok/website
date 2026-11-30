@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok: precio, dónde comprarlo y compatibilidad | Llave de huella inalámbrica para Mac, Windows y Linux</title>
   <meta name="description" content="Precio de immurok (US$69), dónde comprarlo, a qué países enviamos, sistemas compatibles, seguridad, suscripción y cómo restablecerlo.">
@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
-          "availabilityStarts": "2026-12-01",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -205,7 +205,15 @@
             "name": "¿Existe un Touch ID independiente para el Mac?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta entre US$149 y US$199, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux."
+              "text": "De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta US$149+, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo usarla junto con Touch ID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí, pero algunas solicitudes solo aceptan Touch ID mientras esté activo. Los inicios de sesión con passkey, el autorrelleno de contraseñas en Safari y las apps que piden Touch ID directamente, como Chrome, solo admiten el sensor de Apple, así que immurok no puede aprobarlas. Eso cambia cuando Touch ID deja de estar disponible: cierra la tapa del MacBook o desconecta el Magic Keyboard con Touch ID, y esas solicitudes te piden la contraseña. Todo lo demás funciona a la vez y no hay que desactivar nada. immurok no cambia el comportamiento de Touch ID, cualquiera de los dos desbloquea la pantalla y aprueba las solicitudes de administrador, y la firma de SSH y Git, el desbloqueo del gestor de contraseñas y los códigos TOTP pasan por immurok en cualquier caso."
             }
           },
           {
@@ -270,7 +278,7 @@
           <tr><td>Tamaño</td><td>44 × 44 × 14,2 mm, ~40 g</td></tr>
           <tr><td>Compatible con</td><td>macOS 13+, Windows 10/11, Linux</td></tr>
         </table>
-        <p><strong>Precio: US$69, pago único. En reserva, se envía en diciembre de 2026.</strong></p>
+        <p><strong>Precio: US$69, pago único. Es una reserva: no hay stock, y los pedidos de hoy se envían en unos 30 días.</strong></p>
         <p><a class="btn btn-primary" href="https://immurok.com/ik-1/">Comprar ahora · US$69</a></p>
       </div>
 
@@ -326,7 +334,11 @@
         </details>
         <details class="faq-item">
           <summary>¿Existe un Touch ID independiente para el Mac?</summary>
-          <p>De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta entre US$149 y US$199, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux.</p>
+          <p>De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta US$149+, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux.</p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Puedo usarla junto con Touch ID?</summary>
+          <p>Sí, pero algunas solicitudes solo aceptan Touch ID mientras esté activo. Los inicios de sesión con passkey, el autorrelleno de contraseñas en Safari y las apps que piden Touch ID directamente, como Chrome, solo admiten el sensor de Apple, así que immurok no puede aprobarlas. Eso cambia cuando Touch ID deja de estar disponible: cierra la tapa del MacBook o desconecta el Magic Keyboard con Touch ID, y esas solicitudes te piden la contraseña. Todo lo demás funciona a la vez y no hay que desactivar nada. immurok no cambia el comportamiento de Touch ID, cualquiera de los dos desbloquea la pantalla y aprueba las solicitudes de administrador, y la firma de SSH y Git, el desbloqueo del gestor de contraseñas y los códigos TOTP pasan por immurok en cualquier caso.</p>
         </details>
         <details class="faq-item">
           <summary>¿Hace falta una suscripción?</summary>
@@ -407,6 +419,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=2dddd6bc"></script>
 </body>
 </html>

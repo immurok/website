@@ -160,7 +160,7 @@ python3 tools/build-lang-pages.py --check
 python3 tools/build-sitemap.py
 python3 tools/build-sitemap.py --check
 
-# /llms.txt and /llms-full.txt for AI crawlers: product facts, the fifteen
+# /llms.txt and /llms-full.txt for AI crawlers: product facts, the sixteen
 # FAQ answers (read from index.html) and the blog index. Edit FACTS / SPECS
 # in the script when the homepage numbers change.
 python3 tools/build-llms.py
@@ -204,24 +204,51 @@ never sees it (it only lists directories with an `index.html`), it carries no
 analytics, and `scripts/sync-github.sh` excludes it from the public repo.
 
 ```bash
-# 1. Build the blog
-cd website/blog-src
+# 1. Stamp ?v=<hash> onto the CSS/JS references in the hand-written pages and
+#    the Hugo head partial. Must run before hugo, so the blog picks up the new
+#    hash. See "Cache busting" below.
+cd website
+python3 tools/stamp-assets.py
+
+# 2. Build the blog
+cd blog-src
 hugo --cleanDestinationDir -d ../blog
 
-# 2. Regenerate the landing pages, language pages, sitemap and llms.txt
+# 3. Regenerate the landing pages, language pages, sitemap and llms.txt
+#    (build-pages.py and build-lang-pages.py stamp their own output)
 cd ..
 python3 tools/build-pages.py
 python3 tools/build-lang-pages.py
 python3 tools/build-sitemap.py
 python3 tools/build-llms.py
 
-# 3. Deploy to Cloudflare Pages
+# 4. Deploy to Cloudflare Pages (from website/, never from the repo root —
+#    the root holds certificates and the order database)
 npx wrangler pages deploy . --project-name=immurok
 
-# 4. Tell Bing (ChatGPT / Copilot search through it) what changed.
+# 5. Tell Bing (ChatGPT / Copilot search through it) what changed.
 #    Submits every sitemap URL; pass paths to submit only those.
 python3 tools/indexnow.py
 ```
+
+### Cache busting
+
+Cloudflare Pages serves `/css` and `/js` as `max-age=14400, must-revalidate`
+and the filenames carry no hash, so for four hours after a deploy a returning
+visitor can run new HTML against their cached old assets. That does not
+degrade gracefully: markup written for rules the old stylesheet lacks renders
+as unstyled text, which is how the pre-order progress track shipped broken on
+2026-11-06.
+
+Every reference therefore carries `?v=<md5 of that asset, 8 chars>`. A changed
+file becomes a new URL; an unchanged one keeps its cache. The hash comes from
+`asset_version()` in `tools/build-pages.py`, which also stamps the pages it
+generates; `tools/build-lang-pages.py` reuses it, and `tools/stamp-assets.py`
+covers the rest (`index.html`, `404.html`, `download/index.html` and the Hugo
+head partial, including the blog's own `blog.css`).
+
+`python3 tools/stamp-assets.py --check` exits 1 when a hand-written page is
+stale. Run it after touching anything under `css/` or `js/`.
 
 The IndexNow key file (`<key>.txt` at the site root) must stay deployed; the
 key is also hard-coded in `tools/indexnow.py`. Bing Webmaster Tools shows
@@ -292,6 +319,56 @@ Custom event parameters worth registering as custom dimensions in GA4
 Idempotency uses the `LIKES` KV namespace under the `ga_txn:` prefix
 (7-day TTL); without the binding the function still forwards, it just
 cannot suppress a Shopify redelivery. Tests: `node --test tests/`.
+
+### Parcel tracking lookup (`/track/`)
+
+Backers enter a tracking number, or a PledgeBox ID plus their first name,
+last name or full name, and see the forwarder's tracking events. A tracking
+number also works as a link: `/track/?n=LP001234567CN` looks it up on load.
+The page is link-only (noindex, like `/customs-clearance-data/`).
+
+`functions/api/track.js` does two hops the browser cannot: it resolves the
+input in D1 (same database as the customs form), then calls the forwarder's
+API (`gettrack`, rtb56 TOMS, plain HTTP, needs the account credentials). The
+recipient name and proof-of-delivery link are dropped from the answer.
+Lookups are limited per IP (D1 table `track_rl`, created on first use) and
+forwarder answers are cached for 30 minutes in the Cache API. Neither uses
+KV: the free plan allows 1,000 KV writes a day and a lookup used to cost two.
+Both fail open.
+
+Two D1 tables back it:
+
+- `track_numbers`: every number a backer may hold (forwarder number,
+  last-mile number, numbers that were later replaced) mapped to the forwarder
+  number to ask about. A number that is not in this table is never sent to
+  the forwarder.
+- `track_orders`: order to its live tracking numbers, plus the HMACs of the
+  name parts that unlock it. Names are stored as HMAC-SHA256 only. A PledgeBox
+  ID alone returns nothing; unknown ID and wrong name get the same 404.
+
+Both are pushed from the private shipping database by
+`shipping/sync_track_index.py` (not part of the public mirror); run it after
+every batch of shipments is registered, otherwise newly shipped parcels are
+not found and their orders still read "Not shipped yet".
+
+Parcels fulfilled from the 4PX warehouse are marked `c = '4px'` in both tables
+and are asked of the 4PX open platform (`tr.order.tracking.get`) instead of the
+forwarder. That call is signed with the 4PX AppKey and AppSecret (`FPX_APP_KEY`,
+`FPX_APP_SECRET`); without them those parcels show as shipped with their number
+but without events.
+
+The three Pages secrets it needs (`JHY_APP_TOKEN`, `JHY_APP_KEY` for the
+forwarder API, `TRACK_EMAIL_KEY` for the name HMAC; the variable name predates
+the name lookup) and the two optional 4PX ones are kept together in
+`shipping/secrets.env` in the private repo and pushed in one go:
+
+```bash
+python3 ../shipping/sync_track_index.py --push-secrets
+```
+
+Forwarder failures show up in `wrangler pages deployment tail` as
+`track: ...` lines; the page then says tracking is unavailable for that
+parcel. Tests: `node --test tests/`.
 
 ## Markdown Features
 

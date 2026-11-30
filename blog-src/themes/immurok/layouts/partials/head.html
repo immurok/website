@@ -3,7 +3,7 @@
 <meta name="facebook-domain-verification" content="gy7hxm8n47fptpt76lxeqyz70qvvrv" />
 
 <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-<script src="/js/analytics.js"></script>
+<script src="/js/analytics.js?v=fe2de593"></script>
 
 <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
 <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
@@ -41,8 +41,8 @@
 
 <!-- Styles: main-site design system first (nav/footer/buttons/palette),
      then blog.css for article-specific layout. -->
-<link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="{{ "css/blog.css" | relURL }}">
+<link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
+<link rel="stylesheet" href="{{ "css/blog.css" | relURL }}?v=e291b3b4">
 
 {{ with .OutputFormats.Get "RSS" }}
 <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .RelPermalink }}">

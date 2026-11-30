@@ -1,6 +1,6 @@
 # immurok
 
-> immurok IK-1 is a standalone wireless fingerprint key for Mac, Windows and Linux. One touch unlocks the screen, approves sudo and admin prompts, signs SSH and Git commits, unlocks password managers and gates AI coding agents. US$69, no subscription, no cloud. Pre-order, ships December 2026.
+> immurok IK-1 is a standalone wireless fingerprint key for Mac, Windows and Linux. One touch unlocks the screen, approves sudo and admin prompts, signs SSH and Git commits, unlocks password managers and gates AI coding agents. US$69, no subscription, no cloud. Pre-order only, not in stock: orders placed now ship in about 30 days.
 
 ## Key facts
 
@@ -8,8 +8,8 @@
 - What it does: Screen unlock, sudo and admin prompts, SSH and Git commit signing, 1Password / Bitwarden / LastPass / Proton Pass unlock, TOTP codes, and a fingerprint gate for AI coding agents (Claude Code, Cursor, Codex, Copilot)
 - Platforms: macOS 13.0 or later (Apple Silicon and Intel), Windows 10 and 11 (x64 and Arm64), Linux (Ubuntu, Fedora, Arch, Debian and most other distributions). Not ChromeOS. Not a FIDO / passkey device
 - Price: US$69 one-time. No subscription, no account, no cloud. Apps and firmware updates are free
-- Availability: Pre-order at https://immurok.com/ik-1/ ; ships December 2026. Cancel for a full refund any time before it ships
-- Shipping: Ships from China, tracked, to 49 countries. Rates shown per country before checkout. Import duties are the recipient's responsibility (DDU) except where marked as included
+- Availability: Pre-order only; not in stock. Keys are built and shipped in batches: Kickstarter rewards are shipping now, website orders placed before December 2026 ship in mid-December, and an order placed today ships in about 30 days. Order at https://immurok.com/ik-1/ ; cancel for a full refund any time before it ships
+- Shipping: Ships from China, tracked, to 54 countries. Rates and a per-country transit estimate are shown before checkout. The transit estimate is counted in business days from the day the parcel leaves the warehouse, not from the day of the order: for a pre-order, add the wait for the batch to it. Import duties are the recipient's responsibility (DDU) except where marked as included
 - Warranty and returns: One-year limited warranty. Returns accepted for damaged or faulty devices within 7 days of delivery
 - Security: Fingerprint templates stored and matched on the device only. ECDH P-256 pairing, HMAC-signed events, ECDSA-signed firmware with anti-rollback, tamper switch wipes the key if the case is opened
 - Licences: macOS, Windows and Linux apps: Apache 2.0. Firmware and hardware: BSL 1.1, converting to Apache 2.0 in 2030. Source at https://github.com/immurok
@@ -42,7 +42,7 @@
 
 ## FAQ pages in other languages
 
-Same fifteen answers as the English FAQ, translated: [日本語](https://immurok.com/ja/), [Español](https://immurok.com/es/), [Português](https://immurok.com/pt/), [Deutsch](https://immurok.com/de/), [한국어](https://immurok.com/ko/), [Русский](https://immurok.com/ru/), [Nederlands](https://immurok.com/nl/), [Polski](https://immurok.com/pl/), [Bahasa Indonesia](https://immurok.com/id/), [简体中文](https://immurok.com/zh-hans/), [繁體中文](https://immurok.com/zh-hant/).
+Same sixteen answers as the English FAQ, translated: [日本語](https://immurok.com/ja/), [Español](https://immurok.com/es/), [Português](https://immurok.com/pt/), [Deutsch](https://immurok.com/de/), [한국어](https://immurok.com/ko/), [Русский](https://immurok.com/ru/), [Nederlands](https://immurok.com/nl/), [Polski](https://immurok.com/pl/), [Bahasa Indonesia](https://immurok.com/id/), [简体中文](https://immurok.com/zh-hans/), [繁體中文](https://immurok.com/zh-hant/).
 
 ## Policies
 
@@ -53,6 +53,7 @@ Same fifteen answers as the English FAQ, translated: [日本語](https://immurok
 
 ## Blog
 
+- [Use an AI agent to debug immurok, and to add your own features](https://immurok.com/blog/use-an-ai-agent-to-debug-and-extend-immurok/) (2026-11-21)
 - [Thank you, 4,634 backers](https://immurok.com/blog/kickstarter-thank-you/) (2026-09-23)
 - [Making the local channel as trustworthy as the device](https://immurok.com/blog/making-the-local-channel-as-trustworthy-as-the-device/) (2026-09-06)
 - [A close call before mass production](https://immurok.com/blog/a-close-call-before-mass-production/) (2026-08-30)

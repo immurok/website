@@ -168,7 +168,7 @@ const GB = { name: 'United Kingdom', taxIncluded: false,
   duties: { mode: 'ddu', vat: 0.20, duty: 0, threshold_usd: 0, threshold_basis: 'goods+shipping', fixed_fee_usd: 10.5 } };
 
 test('shippingSummary picks flat price or the tier for the quantity', () => {
-  assert.deepEqual(shop.shippingSummary(US, 3).options, [{ kind: 'tracked', label: 'Tracked · 5–9 business days', usd: 6.9, eta: [5, 9] }]);
+  assert.deepEqual(shop.shippingSummary(US, 3).options, [{ kind: 'tracked', label: 'Tracked · 5–9 business days in transit', usd: 6.9, eta: [5, 9] }]);
   assert.equal(shop.shippingSummary(SA, 2).options[0].usd, 36.9);
   assert.equal(shop.shippingSummary(SA, 9).options[0].usd, 36.9);   // beyond the last tier: last tier
   assert.equal(shop.shippingSummary(GB, 1).options.length, 2);

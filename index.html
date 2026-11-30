@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok: Standalone Wireless Fingerprint Key for Mac, Windows & Linux</title>
   <meta name="description" content="A standalone wireless fingerprint key for every Mac, every Windows PC, and every Linux distro. The Touch ID alternative for a Mac mini or any keyboard: one touch unlocks your screen, runs sudo/admin, signs SSH commits. Source-available, no cloud.">
@@ -56,7 +56,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=d05c2e6b">
 
   <!-- Structured data: Organization + WebSite + Product + app + FAQ.
        The FAQPage entries must stay word-for-word in sync with the visible
@@ -177,6 +177,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -323,7 +324,15 @@
             "name": "Is there a standalone Touch ID for the Mac?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Not from Apple. Touch ID only ships built into MacBooks and the Magic Keyboard with Touch ID, which costs US$149 to US$199, needs an Apple Silicon Mac, and ties the sensor to a keyboard you may not want. There is no standalone Touch ID sensor, and because Touch ID is fused to the Secure Enclave, a third party cannot make one. immurok is the closest thing: a standalone wireless fingerprint key that sits on your desk next to whatever keyboard you already use. On a Mac mini, Mac Studio, iMac or clamshell MacBook it unlocks the screen, approves sudo and admin prompts, unlocks 1Password and Bitwarden, and signs SSH and Git commits. It is not Touch ID and does not pretend to be: it is a separate device with its own sensor and its own security model, and it works on Windows and Linux too."
+              "text": "Not from Apple. Touch ID only ships built into MacBooks and the Magic Keyboard with Touch ID, which costs US$149+, needs an Apple Silicon Mac, and ties the sensor to a keyboard you may not want. There is no standalone Touch ID sensor, and because Touch ID is fused to the Secure Enclave, a third party cannot make one. immurok is the closest thing: a standalone wireless fingerprint key that sits on your desk next to whatever keyboard you already use. On a Mac mini, Mac Studio, iMac or clamshell MacBook it unlocks the screen, approves sudo and admin prompts, unlocks 1Password and Bitwarden, and signs SSH and Git commits. It is not Touch ID and does not pretend to be: it is a separate device with its own sensor and its own security model, and it works on Windows and Linux too."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use it together with Touch ID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, but a few prompts accept only Touch ID while it is active. Passkey sign-ins, password AutoFill in Safari, and apps such as Chrome that ask for Touch ID directly take only Apple&rsquo;s own sensor, so immurok cannot approve them. That changes only when Touch ID is unavailable: close the MacBook lid, or disconnect the Magic Keyboard with Touch ID, and those prompts ask for your password instead. Everything else runs side by side, with nothing to switch off. immurok does not change how Touch ID behaves, either one unlocks the screen and approves admin prompts, and SSH and Git signing, password-manager unlock and TOTP codes go through immurok either way."
             }
           },
           {
@@ -406,7 +415,7 @@
       <div class="hero-cta">
         <a class="btn btn-primary" href="#pricing">Pre-order · US$69</a>
         <p class="hero-promise">
-          Pre-orders open. Ships December 2026. One-year warranty.
+          Pre-order, not in stock today &mdash; orders placed now ship in about 30 days. One-year warranty.
         </p>
       </div>
     </div>
@@ -569,11 +578,6 @@
     <div class="container-sm">
       <div class="section-header fade-in">
         <h2 class="section-title">Works with Every Mac, Windows PC &amp; All Major Linux Distros</h2>
-        <p class="section-subtitle">macOS 13.0 or later as a single universal build for Apple Silicon and Intel.
-          Windows 10 and 11 with native x64 and Arm64 installers, integrated through a Credential Provider
-          so it works on the lock screen. Linux as a Rust daemon with PAM and polkit integration, tested on
-          Ubuntu, Fedora, Arch and Debian. The key is a separate Bluetooth device, so a Mac mini, a Mac Studio,
-          an iMac, a clamshell MacBook, an external keyboard and a desktop PC all work the same way.</p>
       </div>
 
       <div class="compat-block fade-in">
@@ -687,7 +691,7 @@
               </th>
               <th scope="col">
                 <span class="compare-product">Magic Keyboard</span>
-                <span class="compare-price">Touch ID: $199</span>
+                <span class="compare-price">Touch ID: $149</span>
               </th>
               <th scope="col">
                 <span class="compare-product">USB dongles</span>
@@ -703,9 +707,9 @@
             <tr><td>Wireless</td><td><span class="cmp-cell"><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></span></td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td></tr>
             <tr><td>SSH Agent</td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td></tr>
             <tr><td>sudo / PAM</td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><span class="cmp-cell"><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"><span class="cmp-label">macOS only</span></span></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td></tr>
-            <tr><td>Standalone (no keyboard)</td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td></tr>
+            <tr><td>Standalone (no keyboard)</td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td></tr>
             <tr><td>Source-available</td><td><img class="cmp-icon" src="img/icons/yes.svg" alt="Yes" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td><td><img class="cmp-icon" src="img/icons/no.svg" alt="No" loading="lazy"></td></tr>
-            <tr><td>Price</td><td class="cmp-price">US$69</td><td class="cmp-price">$199</td><td class="cmp-price">Various</td></tr>
+            <tr><td>Price</td><td class="cmp-price">US$69</td><td class="cmp-price">$149</td><td class="cmp-price">Various</td></tr>
           </tbody>
         </table>
       </div>
@@ -803,7 +807,7 @@
         </div>
 
         <div class="product-info">
-          <p class="product-eyebrow">Pre-order · New batch ships <strong>December 2026</strong></p>
+          <p class="product-eyebrow">Pre-order · not in stock · ships in <strong>about 30 days</strong></p>
           <h2 class="product-title">immurok IK-1</h2>
           <p class="product-price">US$69 <span class="product-price-note">Shipping calculated at checkout. Import duties not included.</span></p>
 
@@ -819,6 +823,39 @@
           </fieldset>
 
           <!-- Main CTA opens the Shopify order drawer. -->
+
+          <!-- Pre-order status. The transit estimate in the order panel reads as a
+               delivery date unless the page has already said we are not in stock,
+               so this sits directly above the CTA. When a batch goes out, move
+               .is-current forward and relabel the three steps. -->
+          <div class="preorder-status">
+            <p class="preorder-status-head">
+              <span class="preorder-badge">Pre-order</span>
+              The IK-1 is <strong>not in stock today</strong>. Keys are built and shipped in
+              batches, and an order placed now ships in
+              <strong>about 30 days</strong>.
+            </p>
+            <ol class="preorder-track">
+              <li class="preorder-step is-current" aria-current="step">
+                <span class="preorder-step-dot" aria-hidden="true"></span>
+                <span class="preorder-step-label">Shipping now</span>
+                <span class="preorder-step-sub">Kickstarter backers, going out in waves</span>
+              </li>
+              <li class="preorder-step">
+                <span class="preorder-step-dot" aria-hidden="true"></span>
+                <span class="preorder-step-label">Mid-December</span>
+                <span class="preorder-step-sub">Website orders placed before December</span>
+              </li>
+              <li class="preorder-step">
+                <span class="preorder-step-dot" aria-hidden="true"></span>
+                <span class="preorder-step-label">Ships in about 30 days</span>
+                <span class="preorder-step-sub">Your order today</span>
+              </li>
+            </ol>
+            <p class="preorder-status-foot">The delivery estimate at checkout is transit time
+              counted from the day your parcel ships &mdash; it does not start today.
+              <a href="/ik-1/#shipping">How pre-orders ship</a></p>
+          </div>
           <button type="button" class="btn btn-primary btn-cta product-preorder" data-open-order>Pre-order with Shopify</button>
           <p class="product-note">One payment. No subscription, no account.</p>
 
@@ -828,7 +865,7 @@
             <li><svg class="assurance-icon" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14.6v2.4"/></svg> Secure checkout by Shopify</li>
           </ul>
 
-          <p class="product-desc">A standalone fingerprint key for your desk. One touch unlocks your Mac, Windows or Linux machine, approves sudo and admin prompts, signs SSH and Git, and unlocks 1Password or Bitwarden. <a href="/ik-1/">Full product page: specs, shipping and returns &rarr;</a></p>
+          <p class="product-desc"><a href="/ik-1/">Full product page: specs, shipping and returns &rarr;</a></p>
 
           <details class="product-details" id="specs">
             <summary>Specifications</summary>
@@ -920,7 +957,7 @@
   <!-- Accordion, but every answer sits in the initial HTML, not behind JS: a
        third of our search impressions are AI assistants reading this page.
        Each answer opens with a one-sentence direct reply in bold, and the same
-       fifteen answers are mirrored word for word in the FAQPage JSON-LD in <head>
+       sixteen answers are mirrored word for word in the FAQPage JSON-LD in <head>
        (tools/check-faq-sync.py enforces that). -->
   <section class="section" id="faq">
     <div class="container-sm">
@@ -979,7 +1016,11 @@
         </details>
         <details class="faq-item">
           <summary>Is there a standalone Touch ID for the Mac?</summary>
-          <p><strong>Not from Apple.</strong> Touch ID only ships built into MacBooks and the Magic Keyboard with Touch ID, which costs US$149 to US$199, needs an Apple Silicon Mac, and ties the sensor to a keyboard you may not want. There is no standalone Touch ID sensor, and because Touch ID is fused to the Secure Enclave, a third party cannot make one. immurok is the closest thing: a standalone wireless fingerprint key that sits on your desk next to whatever keyboard you already use. On a Mac mini, Mac Studio, iMac or clamshell MacBook it unlocks the screen, approves sudo and admin prompts, unlocks 1Password and Bitwarden, and signs SSH and Git commits. It is not Touch ID and does not pretend to be: it is a separate device with its own sensor and its own security model, and it works on Windows and Linux too.</p>
+          <p><strong>Not from Apple.</strong> Touch ID only ships built into MacBooks and the Magic Keyboard with Touch ID, which costs US$149+, needs an Apple Silicon Mac, and ties the sensor to a keyboard you may not want. There is no standalone Touch ID sensor, and because Touch ID is fused to the Secure Enclave, a third party cannot make one. immurok is the closest thing: a standalone wireless fingerprint key that sits on your desk next to whatever keyboard you already use. On a Mac mini, Mac Studio, iMac or clamshell MacBook it unlocks the screen, approves sudo and admin prompts, unlocks 1Password and Bitwarden, and signs SSH and Git commits. It is not Touch ID and does not pretend to be: it is a separate device with its own sensor and its own security model, and it works on Windows and Linux too.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I use it together with Touch ID?</summary>
+          <p><strong>Yes, but a few prompts accept only Touch ID while it is active.</strong> Passkey sign-ins, password AutoFill in Safari, and apps such as Chrome that ask for Touch ID directly take only Apple&rsquo;s own sensor, so immurok cannot approve them. That changes only when Touch ID is unavailable: close the MacBook lid, or disconnect the Magic Keyboard with Touch ID, and those prompts ask for your password instead. Everything else runs side by side, with nothing to switch off. immurok does not change how Touch ID behaves, either one unlocks the screen and approves admin prompts, and SSH and Git signing, password-manager unlock and TOTP codes go through immurok either way.</p>
         </details>
         <details class="faq-item">
           <summary>Is there a subscription?</summary>
@@ -1078,9 +1119,9 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
-  <script src="js/shipping-data.js"></script>
-  <script src="js/shop.js"></script>
+  <script src="js/main.js?v=2dddd6bc"></script>
+  <script src="js/shipping-data.js?v=467a872a"></script>
+  <script src="js/shop.js?v=9143a8b3"></script>
   <!-- Order panel: opened by [data-open-order]. Holds the .buy-form that shop.js drives. -->
   <div class="order-backdrop" hidden></div>
   <aside class="order-drawer" role="dialog" aria-modal="true" aria-labelledby="order-title" aria-hidden="true" hidden>
@@ -1088,11 +1129,16 @@
       <h3 id="order-title">Your order</h3>
       <button type="button" class="order-close" aria-label="Close">&times;</button>
     </div>
+    <p class="order-preorder">
+      <strong>This is a pre-order &mdash; the IK-1 is not in stock today.</strong>
+      Kickstarter rewards are shipping now. An order placed today ships in
+      <strong>about 30 days</strong>. Cancel for a full refund any time before it ships.
+    </p>
     <div class="order-item">
       <img class="order-item-img" src="img/device-thumb-144.webp" width="72" height="72" alt="" loading="lazy">
       <div class="order-item-text">
         <strong>immurok IK-1</strong>
-        <span class="order-item-variant">Silver · Pre-order</span>
+        <span class="order-item-variant">Silver · Pre-order, ships in about 30 days</span>
       </div>
       <span class="order-item-price">US$69</span>
     </div>
@@ -1142,7 +1188,7 @@
       </dl>
       <div class="buy-shipping" hidden></div>
       <a class="btn btn-primary btn-cta buy-btn" href="https://checkout.immurok.com/cart/52879802499359:1" rel="noopener">Continue to checkout</a>
-      <p class="buy-note">Pre-order. Ships December 2026.</p>
+      <p class="buy-note">Pre-order &mdash; ships in about 30 days. Cancel for a full refund any time before it ships.</p>
     </div>
   </aside>
 

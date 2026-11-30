@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok 价格、购买方式与兼容性 | 适用于 Mac、Windows、Linux 的无线指纹钥匙</title>
   <meta name="description" content="immurok 的价格（US$69）、在哪购买、发货国家、支持的系统、安全性、是否需要订阅以及重置方法。">
@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
-          "availabilityStarts": "2026-12-01",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -205,7 +205,15 @@
             "name": "有没有给 Mac 用的独立 Touch ID",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149 到 US$199，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。"
+              "text": "苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149+，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "能和 Touch ID 一起用吗",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "能，但只要 Touch ID 可用，有些提示就只认 Touch ID。passkey 登录、Safari 的密码自动填充，以及 Chrome 这类直接请求 Touch ID 的 App，只接受苹果自己的传感器，immurok 批准不了。除非 Touch ID 不可用：合上 MacBook 的盖子，或者断开带 Touch ID 的妙控键盘，这些提示就会改为要你输入密码。其余场景两者并存，什么都不用关。immurok 不会改动 Touch ID 的行为，解锁屏幕和批准管理员提示时两个都认，SSH 和 Git 签名、密码管理器解锁、TOTP 验证码任何时候都走 immurok。"
             }
           },
           {
@@ -270,7 +278,7 @@
           <tr><td>尺寸</td><td>44 × 44 × 14.2 mm，约 40 g</td></tr>
           <tr><td>支持系统</td><td>macOS 13+、Windows 10/11、Linux</td></tr>
         </table>
-        <p><strong>价格：US$69，一次性付款。预售中，2026 年 12 月发货。</strong></p>
+        <p><strong>价格：US$69，一次性付款。目前是预售、没有现货，现在下单大约 30 天后发货。</strong></p>
         <p><a class="btn btn-primary" href="https://immurok.com/ik-1/">立即购买 · US$69</a></p>
       </div>
 
@@ -326,7 +334,11 @@
         </details>
         <details class="faq-item">
           <summary>有没有给 Mac 用的独立 Touch ID</summary>
-          <p>苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149 到 US$199，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。</p>
+          <p>苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149+，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。</p>
+        </details>
+        <details class="faq-item">
+          <summary>能和 Touch ID 一起用吗</summary>
+          <p>能，但只要 Touch ID 可用，有些提示就只认 Touch ID。passkey 登录、Safari 的密码自动填充，以及 Chrome 这类直接请求 Touch ID 的 App，只接受苹果自己的传感器，immurok 批准不了。除非 Touch ID 不可用：合上 MacBook 的盖子，或者断开带 Touch ID 的妙控键盘，这些提示就会改为要你输入密码。其余场景两者并存，什么都不用关。immurok 不会改动 Touch ID 的行为，解锁屏幕和批准管理员提示时两个都认，SSH 和 Git 签名、密码管理器解锁、TOTP 验证码任何时候都走 immurok。</p>
         </details>
         <details class="faq-item">
           <summary>需要订阅吗</summary>
@@ -407,6 +419,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=2dddd6bc"></script>
 </body>
 </html>

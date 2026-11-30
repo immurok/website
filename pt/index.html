@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok: preço, onde comprar e compatibilidade | Chave de impressão digital sem fio para Mac, Windows e Linux</title>
   <meta name="description" content="Preço do immurok (US$69), onde comprar, para quais países enviamos, sistemas compatíveis, segurança, assinatura e como redefinir.">
@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
-          "availabilityStarts": "2026-12-01",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -205,7 +205,15 @@
             "name": "Existe um Touch ID avulso para o Mac?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa de US$149 a US$199, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux."
+              "text": "Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa US$149+, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Posso usar junto com o Touch ID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sim, mas alguns pedidos só aceitam o Touch ID enquanto ele estiver ativo. Logins com passkey, o preenchimento automático de senhas no Safari e apps que pedem o Touch ID diretamente, como o Chrome, aceitam apenas o sensor da Apple, então o immurok não consegue aprová-los. Isso muda quando o Touch ID sai de cena: feche a tampa do MacBook ou desconecte o Magic Keyboard com Touch ID, e esses pedidos passam a exigir a senha. Todo o resto funciona lado a lado e não é preciso desativar nada. O immurok não muda o comportamento do Touch ID, qualquer um dos dois destrava a tela e aprova os pedidos de administrador, e a assinatura de SSH e Git, o desbloqueio do gerenciador de senhas e os códigos TOTP passam pelo immurok de qualquer forma."
             }
           },
           {
@@ -270,7 +278,7 @@
           <tr><td>Tamanho</td><td>44 × 44 × 14,2 mm, ~40 g</td></tr>
           <tr><td>Compatível com</td><td>macOS 13+, Windows 10/11, Linux</td></tr>
         </table>
-        <p><strong>Preço: US$69, pagamento único. Em pré-venda, envio em dezembro de 2026.</strong></p>
+        <p><strong>Preço: US$69, pagamento único. É uma pré-venda: não há estoque, e os pedidos de hoje são enviados em cerca de 30 dias.</strong></p>
         <p><a class="btn btn-primary" href="https://immurok.com/ik-1/">Comprar agora · US$69</a></p>
       </div>
 
@@ -326,7 +334,11 @@
         </details>
         <details class="faq-item">
           <summary>Existe um Touch ID avulso para o Mac?</summary>
-          <p>Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa de US$149 a US$199, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux.</p>
+          <p>Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa US$149+, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Posso usar junto com o Touch ID?</summary>
+          <p>Sim, mas alguns pedidos só aceitam o Touch ID enquanto ele estiver ativo. Logins com passkey, o preenchimento automático de senhas no Safari e apps que pedem o Touch ID diretamente, como o Chrome, aceitam apenas o sensor da Apple, então o immurok não consegue aprová-los. Isso muda quando o Touch ID sai de cena: feche a tampa do MacBook ou desconecte o Magic Keyboard com Touch ID, e esses pedidos passam a exigir a senha. Todo o resto funciona lado a lado e não é preciso desativar nada. O immurok não muda o comportamento do Touch ID, qualquer um dos dois destrava a tela e aprova os pedidos de administrador, e a assinatura de SSH e Git, o desbloqueio do gerenciador de senhas e os códigos TOTP passam pelo immurok de qualquer forma.</p>
         </details>
         <details class="faq-item">
           <summary>Precisa de assinatura?</summary>
@@ -407,6 +419,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=2dddd6bc"></script>
 </body>
 </html>

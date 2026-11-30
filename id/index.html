@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="/js/analytics.js?v=fe2de593"></script>
 
   <title>immurok: harga, cara beli, dan kompatibilitas | Kunci sidik jari nirkabel untuk Mac, Windows, dan Linux</title>
   <meta name="description" content="Harga immurok (US$69), cara membeli, negara pengiriman, sistem yang didukung, keamanan, langganan, dan cara reset.">
@@ -45,7 +45,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
 
   <script type="application/ld+json">
   {
@@ -88,7 +88,7 @@
           "@id": "https://immurok.com/ik-1/#offer",
           "url": "https://immurok.com/ik-1/",
           "availability": "https://schema.org/PreOrder",
-          "availabilityStarts": "2026-12-01",
+          "availabilityStarts": "2026-12-11",
           "priceCurrency": "USD",
           "price": "69",
           "priceValidUntil": "2027-09-14",
@@ -205,7 +205,15 @@
             "name": "Apakah ada Touch ID mandiri untuk Mac?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149 sampai US$199, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux."
+              "text": "Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149+, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bisakah dipakai bersama Touch ID?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bisa, tetapi beberapa permintaan hanya menerima Touch ID selama Touch ID aktif. Masuk dengan passkey, IsiOtomatis kata sandi di Safari, dan aplikasi seperti Chrome yang meminta Touch ID secara langsung hanya menerima sensor milik Apple, jadi immurok tidak bisa menyetujuinya. Itu berubah saat Touch ID tidak tersedia: tutup MacBook atau putuskan sambungan Magic Keyboard dengan Touch ID, dan permintaan itu beralih meminta kata sandi. Selebihnya keduanya berjalan berdampingan dan tidak ada yang perlu dimatikan. immurok tidak mengubah cara kerja Touch ID, keduanya bisa membuka kunci layar dan menyetujui permintaan admin, dan tanda tangan SSH dan Git, buka kunci pengelola kata sandi, serta kode TOTP selalu lewat immurok."
             }
           },
           {
@@ -270,7 +278,7 @@
           <tr><td>Ukuran</td><td>44 × 44 × 14,2 mm, ~40 g</td></tr>
           <tr><td>Kompatibel dengan</td><td>macOS 13+, Windows 10/11, Linux</td></tr>
         </table>
-        <p><strong>Harga: US$69, sekali bayar. Pra-pesan, dikirim Desember 2026.</strong></p>
+        <p><strong>Harga: US$69, sekali bayar. Ini pra-pesan: stok belum tersedia, dan pesanan hari ini dikirim dalam waktu sekitar 30 hari.</strong></p>
         <p><a class="btn btn-primary" href="https://immurok.com/ik-1/">Beli sekarang · US$69</a></p>
       </div>
 
@@ -326,7 +334,11 @@
         </details>
         <details class="faq-item">
           <summary>Apakah ada Touch ID mandiri untuk Mac?</summary>
-          <p>Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149 sampai US$199, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux.</p>
+          <p>Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149+, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Bisakah dipakai bersama Touch ID?</summary>
+          <p>Bisa, tetapi beberapa permintaan hanya menerima Touch ID selama Touch ID aktif. Masuk dengan passkey, IsiOtomatis kata sandi di Safari, dan aplikasi seperti Chrome yang meminta Touch ID secara langsung hanya menerima sensor milik Apple, jadi immurok tidak bisa menyetujuinya. Itu berubah saat Touch ID tidak tersedia: tutup MacBook atau putuskan sambungan Magic Keyboard dengan Touch ID, dan permintaan itu beralih meminta kata sandi. Selebihnya keduanya berjalan berdampingan dan tidak ada yang perlu dimatikan. immurok tidak mengubah cara kerja Touch ID, keduanya bisa membuka kunci layar dan menyetujui permintaan admin, dan tanda tangan SSH dan Git, buka kunci pengelola kata sandi, serta kode TOTP selalu lewat immurok.</p>
         </details>
         <details class="faq-item">
           <summary>Apakah perlu langganan?</summary>
@@ -407,6 +419,6 @@
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="/js/main.js?v=2dddd6bc"></script>
 </body>
 </html>

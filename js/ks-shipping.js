@@ -7,7 +7,10 @@
 // charged for it).
 //
 //   1. Reads the config from data-* attributes on the #ks-form element.
-//   2. On submit, validates the fields, calls Storefront API cartCreate with
+//   2. On submit, validates the fields, then opens the #ks-confirm dialog:
+//      most backers owe nothing, so checkout only starts after both boxes
+//      (PledgeBox asked for a payment; a payment problem blocks the survey)
+//      are ticked. Then calls Storefront API cartCreate with
 //      the amount as quantity, the backer number as a cart attribute (lands on
 //      the order as "Additional details") and the email as buyerIdentity, then
 //      redirects to checkoutUrl.
@@ -141,6 +144,11 @@
     return withTimeout(attempt, timeoutMs || 4000).catch(function () { return fallback; });
   }
 
+  // Both confirmations are required before a backer may reach checkout.
+  function confirmed(pledgeboxAsked, surveyBlocked) {
+    return pledgeboxAsked === true && surveyBlocked === true;
+  }
+
   // ── DOM ─────────────────────────────────────────────────────────────────
 
   function setup(doc) {
@@ -206,16 +214,59 @@
       if (errEmail) errEmail.hidden = e;
       if (!b.ok) { backerInput.focus(); return; }
       if (!e) { emailInput.focus(); return; }
+      askConfirm(function () { goToCheckout(b.value); });
+    });
+
+    // The gate. Boxes are cleared every time it opens, so a backer who went
+    // back and changed the amount has to confirm again.
+    var dialog = doc.getElementById('ks-confirm');
+    var boxA = dialog && dialog.querySelector('.ks-check-pledgebox');
+    var boxB = dialog && dialog.querySelector('.ks-check-survey');
+    var okBtn = dialog && dialog.querySelector('.ks-confirm-ok');
+    var cancelBtn = dialog && dialog.querySelector('.ks-confirm-cancel');
+    var onConfirm = null;
+    function closeDialog() {
+      if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+      else dialog.removeAttribute('open');
+    }
+    function syncOk() { okBtn.disabled = !confirmed(boxA.checked, boxB.checked); }
+    function askConfirm(next) {
+      // A page without the dialog markup must not let anyone through ungated.
+      if (!dialog || !boxA || !boxB || !okBtn) return;
+      onConfirm = next;
+      boxA.checked = false;
+      boxB.checked = false;
+      syncOk();
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+      boxA.focus();
+    }
+    if (dialog && boxA && boxB && okBtn) {
+      boxA.addEventListener('change', syncOk);
+      boxB.addEventListener('change', syncOk);
+      okBtn.addEventListener('click', function () {
+        if (!confirmed(boxA.checked, boxB.checked)) return;
+        var next = onConfirm;
+        onConfirm = null;
+        closeDialog();
+        if (next) next();
+      });
+      if (cancelBtn) cancelBtn.addEventListener('click', function () { onConfirm = null; closeDialog(); });
+      // Click on the backdrop (the dialog element itself) closes it.
+      dialog.addEventListener('click', function (ev) { if (ev.target === dialog) { onConfirm = null; closeDialog(); } });
+    }
+
+    function goToCheckout(backer) {
       var a = amount();
       amountInput.value = String(a);
-      var f = { backer: b.value, email: emailInput.value.trim() };
+      var f = { backer: backer, email: emailInput.value.trim() };
       btn.classList.add('is-busy');
       btn.disabled = true;
       var fetchImpl = typeof window !== 'undefined' && window.fetch ? window.fetch.bind(window) : function () { return Promise.reject(new Error('no fetch')); };
       createCheckout(fetchImpl, cfg, a, f, 4000).then(function (url) {
         window.location.href = url;
       });
-    });
+    }
 
     render();
   }
@@ -230,6 +281,7 @@
     cartCreateRequest: cartCreateRequest,
     checkoutUrlFromResponse: checkoutUrlFromResponse,
     createCheckout: createCheckout,
+    confirmed: confirmed,
     setup: setup,
   };
 });

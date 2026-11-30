@@ -9,3 +9,19 @@ pages_build_output_dir = "."
 [[kv_namespaces]]
 binding = "LIKES"
 id = "118327c2fb864100af7b8e32906f9459"
+
+# D1 database for the customs clearance form (functions/api/customs-clearance*.js).
+# Table customs_submissions is created on first use. Download (key = Pages secret
+# CUSTOMS_ADMIN_KEY):
+#   https://immurok.com/api/customs-clearance-export?key=<CUSTOMS_ADMIN_KEY>
+#
+# The same database holds track_orders and track_numbers for the parcel tracking lookup
+# (functions/api/track.js, page /track/). It is pushed from the private
+# shipping database: python3 ../shipping/sync_track_index.py
+# Pages secrets it needs: JHY_APP_TOKEN, JHY_APP_KEY, TRACK_EMAIL_KEY.
+# They live in ../shipping/secrets.env (private repo); push them with
+#   python3 ../shipping/sync_track_index.py --push-secrets
+[[d1_databases]]
+binding = "CUSTOMS"
+database_name = "immurok-customs"
+database_id = "6515000e-2786-4763-b82f-3a5a61135de3"

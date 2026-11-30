@@ -38,9 +38,12 @@
   // Purchase" action, so the only site-side Ads events are the ones listed
   // in AW_CONVERSIONS.
   var AW_ID = 'AW-18452796107';
-  // GA4 event name → Ads conversion label, e.g. { checkout_click: 'AbCdEfGh' }.
-  // Left empty until the conversion actions exist in the Ads account.
-  var AW_CONVERSIONS = {};
+  // GA4 event name → Ads conversion label. The labels belong to the actions
+  // Shopify's Google channel created; that channel only fires them on the
+  // Shopify storefront, which we don't use, so the site has to fire them.
+  var AW_CONVERSIONS = {
+    add_to_cart: 'odRZCPG59_scEMul_d5E' // Google Shopping App Add To Cart
+  };
   // Sessions must survive the hop to the checkout domain, or every order shows
   // up in GA4 as a fresh "direct" visit. Shopify's Google channel accepts the
   // _gl parameter on the other side.

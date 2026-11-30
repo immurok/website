@@ -87,3 +87,11 @@ test('money formats whole dollars without cents', () => {
   assert.equal(ks.money(10), 'US$10');
   assert.equal(ks.money(2.5), 'US$2.50');
 });
+
+test('confirmed needs both boxes ticked', () => {
+  assert.equal(ks.confirmed(true, true), true);
+  assert.equal(ks.confirmed(true, false), false);
+  assert.equal(ks.confirmed(false, true), false);
+  assert.equal(ks.confirmed(false, false), false);
+  assert.equal(ks.confirmed('on', 1), false);
+});

@@ -34,6 +34,7 @@ Usage:
 
 import argparse
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -45,6 +46,56 @@ ROOT = os.path.dirname(HERE)
 PAGES_DIR = os.path.join(HERE, 'pages')
 SITE = "https://immurok.com"
 OG_IMAGE = SITE + "/img/og-image.jpg"
+
+
+# ── Cache busting ─────────────────────────────────────────────────────────
+# Cloudflare Pages serves /css and /js as `max-age=14400, must-revalidate`
+# and the filenames carry no hash, so for four hours after a deploy a
+# returning visitor can run new HTML against their cached old CSS and JS.
+# That does not degrade gracefully: markup written for rules the old
+# stylesheet lacks renders as unstyled text. Every reference therefore
+# carries ?v=<hash of that asset>, so a changed file is a new URL and an
+# unchanged one keeps its cache. tools/stamp-assets.py does the same for the
+# pages this generator does not own.
+
+
+def asset_version(src):
+    """Short content hash for one of our assets; '' for anything else."""
+    rel = src.split('?')[0].lstrip('/')
+    full = os.path.join(ROOT, rel)
+    if '//' in src or not os.path.isfile(full):
+        return ''
+    with open(full, 'rb') as fh:
+        return hashlib.md5(fh.read()).hexdigest()[:8]
+
+
+def stamp(src):
+    """'/js/main.js' -> '/js/main.js?v=1a2b3c4d'."""
+    v = asset_version(src)
+    return '%s?v=%s' % (src.split('?')[0], v) if v else src
+
+# ── The batch a pre-order placed today joins ──────────────────────────────
+# Buyers were reading the per-country transit estimate as a delivery date, so
+# the structured data has to carry the pre-order wait explicitly: handlingTime
+# is the gap from AS_OF to the batch window, transitTime is the carrier leg.
+# Without a handlingTime Google assumes zero and quotes "delivery in 5-9 days".
+# Bump all three together when the batch moves, and keep the visible copy on
+# tools/pages/ik-1.html and index.html in step.
+PREORDER_AS_OF = datetime.date(2026, 11, 28)
+PREORDER_SHIP_FROM = datetime.date(2026, 12, 24)
+PREORDER_SHIP_TO = datetime.date(2026, 12, 31)
+
+
+def business_days(start, end):
+    """Weekdays between two dates, start exclusive. Never negative."""
+    days = 0
+    d = start
+    while d < end:
+        d += datetime.timedelta(days=1)
+        if d.weekday() < 5:
+            days += 1
+    return days
+
 
 FONTS = ("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700"
          "&family=Space+Grotesk:wght@300;400;500;600;700"
@@ -183,11 +234,16 @@ ORDER_DRAWER = '''  <div class="order-backdrop" hidden></div>
       <h3 id="order-title">Your order</h3>
       <button type="button" class="order-close" aria-label="Close">&times;</button>
     </div>
+    <p class="order-preorder">
+      <strong>This is a pre-order &mdash; the IK-1 is not in stock today.</strong>
+      Kickstarter rewards are shipping now. An order placed today ships in
+      <strong>about 30 days</strong>. Cancel for a full refund any time before it ships.
+    </p>
     <div class="order-item">
       <img class="order-item-img" src="/img/device-thumb-144.webp" width="72" height="72" alt="">
       <div class="order-item-text">
         <strong>immurok IK-1</strong>
-        <span class="order-item-variant">Silver &middot; Pre-order</span>
+        <span class="order-item-variant">Silver &middot; Pre-order, ships in about 30 days</span>
       </div>
       <span class="order-item-price">US$69</span>
     </div>
@@ -237,7 +293,7 @@ ORDER_DRAWER = '''  <div class="order-backdrop" hidden></div>
       </dl>
       <div class="buy-shipping" hidden></div>
       <a class="btn btn-primary btn-cta buy-btn" href="https://checkout.immurok.com/cart/52879802499359:1" rel="noopener">Continue to checkout</a>
-      <p class="buy-note">Pre-order. Ships December 2026.</p>
+      <p class="buy-note">Pre-order &mdash; ships in about 30 days. Cancel for a full refund any time before it ships.</p>
     </div>
   </aside>'''
 
@@ -270,6 +326,10 @@ def product_node():
             "shippingDestination": [{"@type": "DefinedRegion", "addressCountry": c} for c in codes],
             "deliveryTime": {
                 "@type": "ShippingDeliveryTime",
+                "handlingTime": {"@type": "QuantitativeValue",
+                                 "minValue": business_days(PREORDER_AS_OF, PREORDER_SHIP_FROM),
+                                 "maxValue": business_days(PREORDER_AS_OF, PREORDER_SHIP_TO),
+                                 "unitCode": "DAY"},
                 "transitTime": {"@type": "QuantitativeValue", "minValue": eta[0], "maxValue": eta[1], "unitCode": "DAY"},
             },
         })
@@ -312,7 +372,7 @@ def product_node():
             "@id": SITE + "/ik-1/#offer",
             "url": SITE + "/ik-1/",
             "availability": "https://schema.org/PreOrder",
-            "availabilityStarts": "2026-12-01",
+            "availabilityStarts": PREORDER_SHIP_FROM.isoformat(),
             "priceCurrency": "USD",
             "price": "69",
             "priceValidUntil": "2027-09-14",
@@ -402,14 +462,13 @@ def render(meta, body):
     e = html.escape
     url = SITE + meta['path']
     og = meta.get('og_image', OG_IMAGE)
-    scripts = ['  <script src="/js/main.js"></script>']
+    srcs = ['/js/main.js']
     extra = ''
     if meta.get('shop'):
-        scripts = ['  <script src="/js/main.js"></script>',
-                   '  <script src="/js/shipping-data.js"></script>',
-                   '  <script src="/js/shop.js"></script>']
+        srcs = ['/js/main.js', '/js/shipping-data.js', '/js/shop.js']
         extra = ORDER_DRAWER + '\n'
-    scripts += ['  <script src="%s"></script>' % html.escape(src) for src in meta.get('scripts', [])]
+    srcs += meta.get('scripts', [])
+    scripts = ['  <script src="%s"></script>' % html.escape(stamp(src)) for src in srcs]
     robots = '  <meta name="robots" content="noindex, nofollow">\n' if meta.get('noindex') else ''
     return '''<!DOCTYPE html>
 <html lang="en">
@@ -418,7 +477,7 @@ def render(meta, body):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="{analytics}"></script>
 
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -446,7 +505,7 @@ def render(meta, body):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="{fonts}" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="{css}">
 
   <!-- Generated by tools/build-pages.py from tools/pages/{name}. Edit the
        fragment, not this file. -->
@@ -470,7 +529,8 @@ def render(meta, body):
 </html>
 '''.format(title=e(meta['title']), desc=e(meta['description']), url=url, og=og,
            fonts=FONTS, name=meta['_name'], jsonld=jsonld(meta, body), nav=NAV,
-           body=body, footer=FOOTER, scripts='\n'.join(scripts), extra=extra, robots=robots)
+           body=body, footer=FOOTER, scripts='\n'.join(scripts), extra=extra, robots=robots,
+           css=html.escape(stamp('/css/style.css')), analytics=html.escape(stamp('/js/analytics.js')))
 
 
 def pages():

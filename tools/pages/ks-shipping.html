@@ -16,6 +16,10 @@
 
   <section class="section">
     <div class="container-sm">
+      <div class="ks-warning" role="note">
+        <p class="ks-warning-title">99% of backers do not need to pay anything here.</p>
+        <p>Pay on this page only if PledgeBox asked you for a payment and a payment problem is stopping you from completing your survey. If you are not sure whether you need to pay, do not pay.</p>
+      </div>
       <!-- Without JS the GET submit lands on the cart permalink in `action`
            (amount 1) with the inputs as its query: the field names are the
            parameters Shopify reads from a permalink, so the backer number and
@@ -53,5 +57,24 @@
         <button type="submit" class="btn btn-primary btn-cta buy-btn">Continue to checkout</button>
         <p class="buy-note">You will enter your shipping address at checkout. Pay only the amount we quoted you; email <a href="mailto:hello@immurok.com">hello@immurok.com</a> if you are not sure.</p>
       </form>
+      <!-- Opened by js/ks-shipping.js on submit; checkout only starts once
+           both boxes are ticked. Outside the form so the boxes are never
+           submitted and Enter on them cannot submit the form. -->
+      <dialog class="ks-confirm" id="ks-confirm" aria-labelledby="ks-confirm-title">
+        <h2 class="ks-confirm-title" id="ks-confirm-title">Are you sure you need to pay?</h2>
+        <p class="ks-confirm-lead"><strong>99% of backers do not need to pay anything here.</strong> If you are not sure whether you need to pay, do not pay.</p>
+        <label class="ks-check">
+          <input type="checkbox" class="ks-check-pledgebox">
+          <span>I confirm that PledgeBox asked me to make a payment.</span>
+        </label>
+        <label class="ks-check">
+          <input type="checkbox" class="ks-check-survey">
+          <span>I confirm that a payment problem is stopping me from completing my PledgeBox survey.</span>
+        </label>
+        <div class="ks-confirm-actions">
+          <button type="button" class="btn btn-outline ks-confirm-cancel">Go back, I do not need to pay</button>
+          <button type="button" class="btn btn-primary ks-confirm-ok" disabled>Continue to checkout</button>
+        </div>
+      </dialog>
     </div>
   </section>

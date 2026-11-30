@@ -1,0 +1,126 @@
+<!--meta
+{
+  "path": "/customs-clearance-data/",
+  "title": "Customs details for your reward | immurok",
+  "description": "Kickstarter backers shipping to India, South Korea, Brazil, Mexico, Chile or Indonesia: give us the ID your customs office needs so your immurok IK-1 clears without delay.",
+  "crumb": "Customs details",
+  "noindex": true,
+  "scripts": ["/js/customs-rules.js", "/js/customs-clearance.js"]
+}
+-->
+  <section class="page-hero">
+    <p class="page-eyebrow">Kickstarter backers</p>
+    <h1>Customs details</h1>
+    <p class="page-lead">A few countries need an ID number from the person receiving the parcel before customs will release it. Tell us where your reward is going and we will let you know if we need anything.</p>
+  </section>
+
+  <section class="section">
+    <div class="container-sm">
+      <noscript><p class="cc-noscript">This form needs JavaScript. You can also email your details to <a href="mailto:hello@immurok.com">hello@immurok.com</a>.</p></noscript>
+
+      <form class="buy-form cc-form" id="cc-form" novalidate data-endpoint="/api/customs-clearance">
+        <ol class="cc-steps" aria-label="Progress">
+          <li class="cc-step is-current" data-step="1"><span>1</span> Country</li>
+          <li class="cc-step" data-step="2"><span>2</span> Your details</li>
+        </ol>
+
+        <!-- Step 1 -->
+        <fieldset class="cc-panel" data-panel="1">
+          <legend class="cc-legend">Where is your reward being shipped?</legend>
+          <div class="cc-countries">
+            <label class="cc-country"><input type="radio" name="country" value="IN"><span class="cc-country-name">India</span><span class="cc-country-local">भारत</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="KR"><span class="cc-country-name">South Korea</span><span class="cc-country-local">대한민국</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="BR"><span class="cc-country-name">Brazil</span><span class="cc-country-local">Brasil</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="MX"><span class="cc-country-name">Mexico</span><span class="cc-country-local">México</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="CL"><span class="cc-country-name">Chile</span><span class="cc-country-local">Chile</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="ID"><span class="cc-country-name">Indonesia</span><span class="cc-country-local">Indonesia</span></label>
+            <label class="cc-country"><input type="radio" name="country" value="OTHER"><span class="cc-country-name">Somewhere else</span><span class="cc-country-local">Any other country</span></label>
+          </div>
+          <p class="buy-taxid-error cc-error" data-error="country" role="alert" hidden></p>
+
+          <div class="cc-done cc-other" hidden>
+            <h2>You are all set</h2>
+            <p>Your country does not need any extra customs details. You do not have to do anything else. Your reward will ship to the address in your PledgeBox survey, and we will email you the tracking number once it is on its way. You can also <a href="/track/">track your reward here</a>.</p>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-cta buy-btn cc-next" disabled>Continue</button>
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="cc-panel" data-panel="2" hidden>
+          <legend class="cc-legend">Details for <span class="cc-country-label"></span></legend>
+          <p class="cc-note"></p>
+          <div class="cc-warning" role="note">
+            <p class="cc-warning-text"><strong>Please note:</strong> <span>as the recipient, you are responsible for clearing your parcel through customs in your country, including giving accurate details and paying any duties or taxes that apply. We are happy to help where we can, but we are not able to offer a refund if a parcel cannot clear customs.</span></p>
+            <button type="button" class="cc-lang-toggle" hidden aria-label="Show this notice in another language">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <span class="cc-lang-label"></span>
+            </button>
+          </div>
+
+          <label class="buy-field">
+            <span>PledgeBox ID</span>
+            <input type="text" name="pledgebox_id" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="PBID…" aria-describedby="cc-pbid-hint">
+            <p class="buy-taxid-hint" id="cc-pbid-hint">Starts with PBID. You can find it in your PledgeBox survey and in the emails PledgeBox sent you. No PledgeBox ID yet? Fill in the survey first, <a href="https://www.kickstarter.com/projects/immurok/immurokwireless-fingerprint-auth-key-for-mac-and-linux/posts/4819325" target="_blank" rel="noopener">here is how</a>, then come back.</p>
+            <p class="buy-taxid-error cc-error" data-error="pledgebox_id" role="alert" hidden></p>
+          </label>
+
+          <label class="buy-field">
+            <span>Email</span>
+            <input type="email" name="email" autocomplete="email" spellcheck="false" maxlength="254" placeholder="you@example.com" aria-describedby="cc-email-hint">
+            <p class="buy-taxid-hint" id="cc-email-hint">The one you used for Kickstarter or PledgeBox.</p>
+            <p class="buy-taxid-error cc-error" data-error="email" role="alert" hidden></p>
+          </label>
+
+          <label class="buy-field">
+            <span class="cc-name-label">Full name, exactly as on the document</span>
+            <input type="text" name="full_name" autocomplete="name" maxlength="120" aria-describedby="cc-name-hint">
+            <p class="buy-taxid-hint" id="cc-name-hint" hidden></p>
+            <p class="buy-taxid-error cc-error" data-error="full_name" role="alert" hidden></p>
+          </label>
+
+          <label class="buy-field cc-phone" hidden>
+            <span class="cc-phone-label">Phone number</span>
+            <input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="24" aria-describedby="cc-phone-hint">
+            <p class="buy-taxid-hint" id="cc-phone-hint"></p>
+            <p class="buy-taxid-error cc-error" data-error="phone" role="alert" hidden></p>
+          </label>
+
+          <div class="cc-confirm" hidden>
+            <label style="display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.5; cursor: pointer;">
+              <input type="checkbox" name="name_confirmed" style="flex: 0 0 auto; width: 1rem; height: 1rem; margin: 0.2rem 0 0;">
+              <span class="cc-confirm-text"></span>
+            </label>
+            <p class="buy-taxid-error cc-error" data-error="name_confirmed" role="alert" hidden></p>
+          </div>
+
+          <label class="buy-field cc-doctype" hidden>
+            <span>Document</span>
+            <select name="id_type"></select>
+            <p class="buy-taxid-error cc-error" data-error="id_type" role="alert" hidden></p>
+          </label>
+
+          <label class="buy-field">
+            <span class="cc-id-label">ID number</span>
+            <input type="text" name="id_number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" aria-describedby="cc-id-hint">
+            <p class="buy-taxid-hint" id="cc-id-hint"></p>
+            <p class="buy-taxid-error cc-error" data-error="id_number" role="alert" hidden></p>
+          </label>
+
+
+          <p class="buy-taxid-error cc-error" data-error="form" role="alert" hidden></p>
+          <div class="cc-actions">
+            <button type="button" class="btn btn-outline cc-back">Back</button>
+            <button type="submit" class="btn btn-primary btn-cta buy-btn cc-submit">Submit</button>
+          </div>
+          <p class="buy-note">We only use this to clear customs for your parcel and share it with the courier handling it. Questions? Email <a href="mailto:hello@immurok.com">hello@immurok.com</a>.</p>
+        </fieldset>
+
+        <!-- Done -->
+        <div class="cc-panel cc-done" data-panel="3" hidden>
+          <h2>Thanks, we have it</h2>
+          <p>Your customs details for <strong class="cc-country-label"></strong> are saved. You do not need to do anything else. If you made a typo, just send the form again: we keep the newest one.</p>
+        </div>
+      </form>
+    </div>
+  </section>

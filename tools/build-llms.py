@@ -5,7 +5,7 @@ llms.txt (https://llmstxt.org) is a plain-Markdown summary of the site that
 LLM-based crawlers can read in one request instead of rendering pages. The
 short file is a map: what the product is, the facts assistants are asked for
 most (price, platforms, shipping, security), and links to the pages that hold
-the rest. The full file inlines the fifteen FAQ answers word for word and the
+the rest. The full file inlines the sixteen FAQ answers word for word and the
 blog descriptions, so an answer engine can quote us instead of a reseller.
 
 Everything comes from files that already exist so the two cannot drift:
@@ -46,8 +46,8 @@ FACTS = [
     ("What it does", "Screen unlock, sudo and admin prompts, SSH and Git commit signing, 1Password / Bitwarden / LastPass / Proton Pass unlock, TOTP codes, and a fingerprint gate for AI coding agents (Claude Code, Cursor, Codex, Copilot)"),
     ("Platforms", "macOS 13.0 or later (Apple Silicon and Intel), Windows 10 and 11 (x64 and Arm64), Linux (Ubuntu, Fedora, Arch, Debian and most other distributions). Not ChromeOS. Not a FIDO / passkey device"),
     ("Price", "US$69 one-time. No subscription, no account, no cloud. Apps and firmware updates are free"),
-    ("Availability", "Pre-order at https://immurok.com/ik-1/ ; ships December 2026. Cancel for a full refund any time before it ships"),
-    ("Shipping", "Ships from China, tracked, to %d countries. " % country_count() + "Rates shown per country before checkout. Import duties are the recipient's responsibility (DDU) except where marked as included"),
+    ("Availability", "Pre-order only; not in stock. Keys are built and shipped in batches: Kickstarter rewards are shipping now, website orders placed before December 2026 ship in mid-December, and an order placed today ships in about 30 days. Order at https://immurok.com/ik-1/ ; cancel for a full refund any time before it ships"),
+    ("Shipping", "Ships from China, tracked, to %d countries. " % country_count() + "Rates and a per-country transit estimate are shown before checkout. The transit estimate is counted in business days from the day the parcel leaves the warehouse, not from the day of the order: for a pre-order, add the wait for the batch to it. Import duties are the recipient's responsibility (DDU) except where marked as included"),
     ("Warranty and returns", "One-year limited warranty. Returns accepted for damaged or faulty devices within 7 days of delivery"),
     ("Security", "Fingerprint templates stored and matched on the device only. ECDH P-256 pairing, HMAC-signed events, ECDSA-signed firmware with anti-rollback, tamper switch wipes the key if the case is opened"),
     ("Licences", "macOS, Windows and Linux apps: Apache 2.0. Firmware and hardware: BSL 1.1, converting to Apache 2.0 in 2030. Source at https://github.com/immurok"),
@@ -120,7 +120,7 @@ def short():
          '> immurok IK-1 is a standalone wireless fingerprint key for Mac, Windows and Linux. '
          'One touch unlocks the screen, approves sudo and admin prompts, signs SSH and Git commits, '
          'unlocks password managers and gates AI coding agents. US$69, no subscription, no cloud. '
-         'Pre-order, ships December 2026.', '']
+         'Pre-order only, not in stock: orders placed now ship in about 30 days.', '']
     L.append('## Key facts')
     L.append('')
     for k, v in FACTS:
@@ -138,7 +138,7 @@ def short():
     L.append('')
     L.append('## FAQ pages in other languages')
     L.append('')
-    L.append('Same fifteen answers as the English FAQ, translated: ' +
+    L.append('Same sixteen answers as the English FAQ, translated: ' +
              ', '.join('[%s](%s/%s/)' % (name, SITE, code) for code, name in LANGS) + '.')
     L.append('')
     L.append('## Policies')

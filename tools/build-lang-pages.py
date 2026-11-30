@@ -7,7 +7,7 @@ buy, which countries we ship to, does it work on Linux. Browser translation
 does not help there, because the crawler reads the source HTML. So each
 language gets a real page with real text.
 
-The pages are deliberately small and static: the same fifteen answers as the
+The pages are deliberately small and static: the same sixteen answers as the
 English homepage's "Straight answers" section, the site's own CSS, hreflang
 alternates in every direction, and a link back to the full English site.
 
@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
 # ── Translations ────────────────────────────────────────────────────────────
-# Order of the fifteen answers is identical in every language and matches the
+# Order of the sixteen answers is identical in every language and matches the
 # English homepage. Keep it that way: the hreflang cluster is only useful if
 # the pages are genuine equivalents.
 
@@ -69,7 +69,9 @@ LANGS = {
   ("YubiKey やパスワードマネージャー、Touch ID とは何が違いますか",
    "レイヤーが違うので、併用できます。YubiKey やパスキーは「Web サイトに対して本人であることを証明する」ものです。immurok は「目の前のパソコンでパスワードを打つ手間をなくす」ものです。画面ロックの解除、sudo、管理者承認、SSH と Git の署名がそれにあたります。パスワードマネージャーはパスワードを保管するものですが、immurok は macOS・Windows・Linux で 1Password や Bitwarden のロックを指一本で解除でき、TOTP のシードを本体に保存できるので、二要素認証の種をパソコン上のアプリに置かずに済みます。Touch ID は Apple 自身のセンサーで、Secure Enclave と一体化していて他社は利用できず、そもそも Mac mini や外付けキーボードには存在しません。immurok は独立した機器で、sudo と管理者承認は PAM という OS 本来の仕組みを通り、画面ロック解除は別途文書化された経路を使います。"),
   ("Mac 用の単体の Touch ID はありますか",
-   "Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149〜199、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。"),
+   "Apple からは出ていません。Touch ID は MacBook に内蔵されているものと、Touch ID 搭載 Magic Keyboard（US$149+、Apple Silicon の Mac が必要）だけで、センサーはキーボードと一体です。単体の Touch ID センサーは存在せず、Touch ID は Secure Enclave と一体化しているため、他社が作ることもできません。immurok はそれに最も近い製品です。机の上に置く単体のワイヤレス指紋キーで、今使っているキーボードの横に置くだけで使えます。Mac mini、Mac Studio、iMac、閉じたままの MacBook で、画面ロックの解除、sudo と管理者承認、1Password と Bitwarden のロック解除、SSH と Git のコミット署名ができます。Touch ID ではありませんし、そう名乗るつもりもありません。独自のセンサーと独自のセキュリティモデルを持つ別の機器で、Windows と Linux でも使えます。"),
+  ("Touch ID と併用できますか",
+   "はい。ただし、Touch ID が有効な間は Touch ID でしか通らない確認が一部あります。パスキーでのサインイン、Safari のパスワード自動入力、それに Chrome のように Touch ID を直接要求するアプリは Apple 自身のセンサーしか受け付けないため、immurok では承認できません。MacBook のふたを閉じるか、Touch ID 搭載 Magic Keyboard の接続を切ると Touch ID が使えない状態になり、これらの確認はパスワード入力に切り替わります。それ以外はそのまま併用でき、オフにするものはありません。immurok を入れても Touch ID の動作は変わらず、画面ロックの解除と管理者承認はどちらでも通ります。SSH と Git の署名、パスワードマネージャーの解除、TOTP コードは、どちらの場合も immurok を通ります。"),
   ("サブスクリプションは必要ですか",
    "必要ありません。サブスクリプションもアカウントもクラウドサービスもありません。本体を一度買うだけです。macOS / Windows / Linux のアプリもファームウェア更新も無料です。インターネットに一度もつながなくても、何ひとつ止まりません。"),
   ("リセットの方法は。紛失したらどうなりますか",
@@ -110,7 +112,9 @@ LANGS = {
   ("¿En qué se diferencia de una YubiKey, un gestor de contraseñas o Touch ID?",
    "Son capas distintas y se complementan. Una YubiKey y las passkeys demuestran quién eres ante una web. immurok elimina la fricción de la contraseña en la máquina que tienes delante: desbloqueo de pantalla, sudo, peticiones de administrador, firma de SSH y Git. Un gestor de contraseñas guarda tus contraseñas; immurok desbloquea 1Password y Bitwarden con un toque en macOS, Windows y Linux, y guarda las semillas TOTP en el propio dispositivo, para que tus códigos de doble factor no vivan en una app del escritorio. Touch ID es el sensor propio de Apple, fundido con el Secure Enclave, cerrado a terceros, y sencillamente no existe en un Mac mini ni en un teclado externo. immurok es un dispositivo independiente: sudo y las peticiones de administrador pasan por PAM, un mecanismo real del sistema, y el desbloqueo de pantalla usa una ruta auxiliar documentada aparte."),
   ("¿Existe un Touch ID independiente para el Mac?",
-   "De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta entre US$149 y US$199, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux."),
+   "De Apple, no. Touch ID solo viene integrado en los MacBook y en el Magic Keyboard con Touch ID, que cuesta US$149+, exige un Mac con Apple Silicon y ata el sensor a un teclado que quizá no quieras. No existe un sensor Touch ID suelto, y como Touch ID está fundido con el Secure Enclave, un tercero tampoco puede fabricarlo. immurok es lo más parecido: una llave de huella inalámbrica independiente que se queda en tu escritorio junto al teclado que ya usas. En un Mac mini, Mac Studio, iMac o MacBook cerrado desbloquea la pantalla, aprueba sudo y las peticiones de administrador, desbloquea 1Password y Bitwarden y firma commits de SSH y Git. No es Touch ID ni pretende serlo: es un dispositivo aparte, con su propio sensor y su propio modelo de seguridad, y además funciona en Windows y Linux."),
+  ("¿Puedo usarla junto con Touch ID?",
+   "Sí, pero algunas solicitudes solo aceptan Touch ID mientras esté activo. Los inicios de sesión con passkey, el autorrelleno de contraseñas en Safari y las apps que piden Touch ID directamente, como Chrome, solo admiten el sensor de Apple, así que immurok no puede aprobarlas. Eso cambia cuando Touch ID deja de estar disponible: cierra la tapa del MacBook o desconecta el Magic Keyboard con Touch ID, y esas solicitudes te piden la contraseña. Todo lo demás funciona a la vez y no hay que desactivar nada. immurok no cambia el comportamiento de Touch ID, cualquiera de los dos desbloquea la pantalla y aprueba las solicitudes de administrador, y la firma de SSH y Git, el desbloqueo del gestor de contraseñas y los códigos TOTP pasan por immurok en cualquier caso."),
   ("¿Hace falta una suscripción?",
    "No. Ni suscripción, ni cuenta, ni servicio en la nube. Pagas una vez por el dispositivo. Las apps de macOS, Windows y Linux son gratuitas, y las actualizaciones de firmware también. Nada deja de funcionar aunque no conectes nunca el dispositivo a internet, porque no lo necesita."),
   ("¿Cómo se restablece? ¿Y si lo pierdo?",
@@ -151,7 +155,9 @@ LANGS = {
   ("Qual a diferença para uma YubiKey, um gerenciador de senhas ou o Touch ID?",
    "São camadas diferentes e funcionam juntas. Uma YubiKey e as passkeys provam quem você é para um site. O immurok tira o atrito da senha na máquina à sua frente: desbloqueio de tela, sudo, pedidos de administrador, assinatura de SSH e Git. Um gerenciador de senhas guarda suas senhas; o immurok destrava o 1Password e o Bitwarden com um toque no macOS, no Windows e no Linux, e guarda as sementes TOTP no próprio dispositivo, para que seus códigos de dois fatores não fiquem em um app do desktop. O Touch ID é o sensor da própria Apple, fundido ao Secure Enclave, fechado para terceiros, e simplesmente não existe em um Mac mini ou em um teclado externo. O immurok é um dispositivo independente: sudo e pedidos de administrador passam pelo PAM, um mecanismo real do sistema, e o desbloqueio de tela usa um caminho auxiliar documentado à parte."),
   ("Existe um Touch ID avulso para o Mac?",
-   "Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa de US$149 a US$199, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux."),
+   "Da Apple, não. O Touch ID só vem embutido nos MacBook e no Magic Keyboard com Touch ID, que custa US$149+, exige um Mac com Apple Silicon e prende o sensor a um teclado que talvez você nem queira. Não existe um sensor Touch ID avulso, e como o Touch ID é fundido ao Secure Enclave, terceiros também não podem fabricar um. O immurok é o que chega mais perto: uma chave de impressão digital sem fio, independente, que fica na sua mesa ao lado do teclado que você já usa. Em um Mac mini, Mac Studio, iMac ou MacBook fechado ele desbloqueia a tela, aprova sudo e pedidos de administrador, destrava o 1Password e o Bitwarden e assina commits de SSH e Git. Não é Touch ID e não finge ser: é um dispositivo à parte, com sensor próprio e modelo de segurança próprio, e ainda funciona no Windows e no Linux."),
+  ("Posso usar junto com o Touch ID?",
+   "Sim, mas alguns pedidos só aceitam o Touch ID enquanto ele estiver ativo. Logins com passkey, o preenchimento automático de senhas no Safari e apps que pedem o Touch ID diretamente, como o Chrome, aceitam apenas o sensor da Apple, então o immurok não consegue aprová-los. Isso muda quando o Touch ID sai de cena: feche a tampa do MacBook ou desconecte o Magic Keyboard com Touch ID, e esses pedidos passam a exigir a senha. Todo o resto funciona lado a lado e não é preciso desativar nada. O immurok não muda o comportamento do Touch ID, qualquer um dos dois destrava a tela e aprova os pedidos de administrador, e a assinatura de SSH e Git, o desbloqueio do gerenciador de senhas e os códigos TOTP passam pelo immurok de qualquer forma."),
   ("Precisa de assinatura?",
    "Não. Sem assinatura, sem conta, sem serviço em nuvem. Você paga uma vez pelo dispositivo. Os apps de macOS, Windows e Linux são gratuitos, e as atualizações de firmware também. Nada para de funcionar se você nunca conectar o dispositivo à internet, porque ele não precisa disso."),
   ("Como redefinir? E se eu perder?",
@@ -192,7 +198,9 @@ LANGS = {
   ("Worin unterscheidet er sich von einem YubiKey, einem Passwortmanager oder Touch ID?",
    "Andere Ebene, und sie ergänzen sich. Ein YubiKey und Passkeys weisen gegenüber einer Website nach, wer Sie sind. immurok nimmt die Passworthürde an dem Rechner weg, vor dem Sie sitzen: Bildschirm entsperren, sudo, Administratorabfragen, SSH- und Git-Signaturen. Ein Passwortmanager speichert Ihre Passwörter; immurok entsperrt 1Password und Bitwarden unter macOS, Windows und Linux mit einer Berührung und hält TOTP-Seeds auf dem Gerät, damit Ihre Zwei-Faktor-Geheimnisse nicht in einer Desktop-App liegen. Touch ID ist Apples eigener Sensor, fest mit der Secure Enclave verbunden, für Dritte verschlossen, und auf einem Mac mini oder einer externen Tastatur schlicht nicht vorhanden. immurok ist ein eigenständiges Gerät: sudo und Administratorabfragen laufen über PAM, einen echten Systemmechanismus, und das Entsperren des Bildschirms nutzt einen separat dokumentierten Hilfsweg."),
   ("Gibt es ein eigenständiges Touch ID für den Mac?",
-   "Von Apple nicht. Touch ID gibt es nur fest eingebaut in MacBooks und im Magic Keyboard mit Touch ID, das US$149 bis US$199 kostet, einen Mac mit Apple Silicon voraussetzt und den Sensor an eine Tastatur bindet, die Sie vielleicht gar nicht wollen. Einen einzelnen Touch-ID-Sensor gibt es nicht, und weil Touch ID fest mit der Secure Enclave verbunden ist, kann ihn auch kein Dritter bauen. immurok kommt dem am nächsten: ein eigenständiger drahtloser Fingerabdruckschlüssel, der auf dem Schreibtisch neben der Tastatur liegt, die Sie schon benutzen. An einem Mac mini, Mac Studio, iMac oder zugeklappten MacBook entsperrt er den Bildschirm, bestätigt sudo und Administratorabfragen, entsperrt 1Password und Bitwarden und signiert SSH- und Git-Commits. Er ist kein Touch ID und gibt sich nicht als solches aus: ein separates Gerät mit eigenem Sensor und eigenem Sicherheitsmodell, das außerdem unter Windows und Linux funktioniert."),
+   "Von Apple nicht. Touch ID gibt es nur fest eingebaut in MacBooks und im Magic Keyboard mit Touch ID, das US$149+ kostet, einen Mac mit Apple Silicon voraussetzt und den Sensor an eine Tastatur bindet, die Sie vielleicht gar nicht wollen. Einen einzelnen Touch-ID-Sensor gibt es nicht, und weil Touch ID fest mit der Secure Enclave verbunden ist, kann ihn auch kein Dritter bauen. immurok kommt dem am nächsten: ein eigenständiger drahtloser Fingerabdruckschlüssel, der auf dem Schreibtisch neben der Tastatur liegt, die Sie schon benutzen. An einem Mac mini, Mac Studio, iMac oder zugeklappten MacBook entsperrt er den Bildschirm, bestätigt sudo und Administratorabfragen, entsperrt 1Password und Bitwarden und signiert SSH- und Git-Commits. Er ist kein Touch ID und gibt sich nicht als solches aus: ein separates Gerät mit eigenem Sensor und eigenem Sicherheitsmodell, das außerdem unter Windows und Linux funktioniert."),
+  ("Kann ich ihn zusammen mit Touch ID benutzen?",
+   "Ja, aber einige Abfragen akzeptieren nur Touch ID, solange es aktiv ist. Anmeldungen mit Passkey, das automatische Ausfüllen von Passwörtern in Safari und Apps wie Chrome, die Touch ID direkt anfordern, nehmen nur Apples eigenen Sensor an, immurok kann sie also nicht bestätigen. Das ändert sich, sobald Touch ID nicht verfügbar ist: Schließ den Deckel des MacBook oder trenn das Magic Keyboard mit Touch ID, dann verlangen diese Abfragen stattdessen dein Passwort. Alles andere läuft nebeneinander, und du musst nichts abschalten. immurok ändert nichts am Verhalten von Touch ID, beide entsperren den Bildschirm und bestätigen Admin-Abfragen, und SSH- und Git-Signaturen, das Entsperren des Passwortmanagers und TOTP-Codes laufen in jedem Fall über immurok."),
   ("Brauche ich ein Abo?",
    "Nein. Kein Abo, kein Konto, kein Cloud-Dienst. Sie zahlen einmal für das Gerät. Die Apps für macOS, Windows und Linux sind kostenlos, Firmware-Updates ebenfalls. Nichts hört auf zu funktionieren, wenn Sie das Gerät nie mit dem Internet verbinden, denn das braucht es nicht."),
   ("Wie setze ich ihn zurück, und was ist, wenn ich ihn verliere?",
@@ -233,7 +241,9 @@ LANGS = {
   ("YubiKey, 비밀번호 관리자, Touch ID와는 어떻게 다른가요?",
    "계층이 달라서 함께 쓸 수 있습니다. YubiKey와 패스키는 웹사이트에 대해 본인임을 증명합니다. immurok은 눈앞의 컴퓨터에서 비밀번호를 입력하는 번거로움을 없앱니다. 화면 잠금 해제, sudo, 관리자 승인, SSH와 Git 서명이 그렇습니다. 비밀번호 관리자는 비밀번호를 보관하지만, immurok은 macOS, Windows, Linux에서 1Password와 Bitwarden을 터치 한 번으로 잠금 해제하고 TOTP 시드를 기기 안에 보관해 2단계 인증 시드가 데스크톱 앱에 남지 않게 합니다. Touch ID는 Apple 자체 센서로 Secure Enclave와 결합되어 있어 서드파티가 쓸 수 없고, Mac mini나 외장 키보드에는 아예 없습니다. immurok은 독립된 기기이며, sudo와 관리자 승인은 PAM이라는 실제 시스템 메커니즘을 통하고 화면 잠금 해제는 별도로 문서화된 경로를 사용합니다."),
   ("Mac용 단독 Touch ID가 있나요?",
-   "Apple에서는 나오지 않습니다. Touch ID는 MacBook에 내장된 것과 Touch ID 탑재 Magic Keyboard뿐이며, 이 키보드는 US$149에서 US$199이고 Apple Silicon Mac이 필요하며 센서가 키보드에 묶여 있습니다. 단독 Touch ID 센서는 존재하지 않고, Touch ID가 Secure Enclave와 결합되어 있어 서드파티가 만들 수도 없습니다. immurok이 그에 가장 가까운 제품입니다. 지금 쓰는 키보드 옆 책상 위에 두는 독립형 무선 지문 키로, Mac mini, Mac Studio, iMac, 덮어 둔 MacBook에서 화면 잠금 해제, sudo와 관리자 승인, 1Password와 Bitwarden 잠금 해제, SSH와 Git 커밋 서명을 처리합니다. Touch ID가 아니고 그런 척하지도 않습니다. 자체 센서와 자체 보안 모델을 가진 별도의 기기이며 Windows와 Linux에서도 씁니다."),
+   "Apple에서는 나오지 않습니다. Touch ID는 MacBook에 내장된 것과 Touch ID 탑재 Magic Keyboard뿐이며, 이 키보드는 US$149+이고 Apple Silicon Mac이 필요하며 센서가 키보드에 묶여 있습니다. 단독 Touch ID 센서는 존재하지 않고, Touch ID가 Secure Enclave와 결합되어 있어 서드파티가 만들 수도 없습니다. immurok이 그에 가장 가까운 제품입니다. 지금 쓰는 키보드 옆 책상 위에 두는 독립형 무선 지문 키로, Mac mini, Mac Studio, iMac, 덮어 둔 MacBook에서 화면 잠금 해제, sudo와 관리자 승인, 1Password와 Bitwarden 잠금 해제, SSH와 Git 커밋 서명을 처리합니다. Touch ID가 아니고 그런 척하지도 않습니다. 자체 센서와 자체 보안 모델을 가진 별도의 기기이며 Windows와 Linux에서도 씁니다."),
+  ("Touch ID와 함께 쓸 수 있나요?",
+   "네. 다만 Touch ID가 켜져 있는 동안에는 Touch ID로만 승인되는 요청이 일부 있습니다. 패스키 로그인, Safari의 비밀번호 자동 완성, 그리고 Chrome처럼 Touch ID를 직접 요청하는 앱은 Apple의 센서만 받아들이기 때문에 immurok으로는 승인할 수 없습니다. MacBook 덮개를 닫거나 Touch ID가 있는 Magic Keyboard의 연결을 끊으면 Touch ID가 꺼지고, 이 요청들은 비밀번호 입력으로 바뀝니다. 그 밖에는 둘이 나란히 동작하며 꺼야 할 것은 없습니다. immurok을 설치해도 Touch ID의 동작은 바뀌지 않고, 화면 잠금 해제와 관리자 승인은 둘 다 됩니다. SSH와 Git 서명, 비밀번호 관리자 잠금 해제, TOTP 코드는 어느 경우든 immurok을 거칩니다."),
   ("구독이 필요한가요?",
    "필요 없습니다. 구독도, 계정도, 클라우드 서비스도 없습니다. 기기 값을 한 번만 내면 됩니다. macOS, Windows, Linux 앱과 펌웨어 업데이트 모두 무료입니다. 기기를 인터넷에 한 번도 연결하지 않아도 아무것도 멈추지 않습니다. 연결할 필요가 없기 때문입니다."),
   ("초기화는 어떻게 하나요? 분실하면 어떻게 되나요?",
@@ -274,7 +284,9 @@ LANGS = {
   ("Чем это отличается от YubiKey, менеджера паролей или Touch ID?",
    "Это другой уровень, и они дополняют друг друга. YubiKey и passkeys доказывают сайту, кто вы. immurok убирает возню с паролем на той машине, что перед вами: разблокировка экрана, sudo, запросы администратора, подпись SSH и Git. Менеджер паролей хранит пароли; immurok разблокирует 1Password и Bitwarden одним касанием на macOS, Windows и Linux и держит секреты TOTP на самом устройстве, чтобы сиды двухфакторной аутентификации не лежали в настольном приложении. Touch ID является собственным датчиком Apple, сращённым с Secure Enclave, закрытым для сторонних разработчиков, и на Mac mini или внешней клавиатуре его просто нет. immurok представляет собой независимое устройство: sudo и запросы администратора идут через PAM, реальный системный механизм, а разблокировка экрана использует отдельно задокументированный путь."),
   ("Есть ли отдельный Touch ID для Mac?",
-   "От Apple нет. Touch ID бывает только встроенным в MacBook и в Magic Keyboard с Touch ID, которая стоит от US$149 до US$199, требует Mac на Apple Silicon и привязывает датчик к клавиатуре, которая вам может быть не нужна. Отдельного датчика Touch ID не существует, а поскольку Touch ID сращён с Secure Enclave, сторонний производитель сделать его тоже не может. immurok ближе всего к этому: отдельный беспроводной ключ с датчиком отпечатка, который лежит на столе рядом с той клавиатурой, что у вас уже есть. На Mac mini, Mac Studio, iMac или закрытом MacBook он разблокирует экран, подтверждает sudo и запросы администратора, разблокирует 1Password и Bitwarden и подписывает коммиты SSH и Git. Это не Touch ID, и он не притворяется им: это отдельное устройство со своим датчиком и своей моделью безопасности, которое к тому же работает на Windows и Linux."),
+   "От Apple нет. Touch ID бывает только встроенным в MacBook и в Magic Keyboard с Touch ID, которая стоит US$149+, требует Mac на Apple Silicon и привязывает датчик к клавиатуре, которая вам может быть не нужна. Отдельного датчика Touch ID не существует, а поскольку Touch ID сращён с Secure Enclave, сторонний производитель сделать его тоже не может. immurok ближе всего к этому: отдельный беспроводной ключ с датчиком отпечатка, который лежит на столе рядом с той клавиатурой, что у вас уже есть. На Mac mini, Mac Studio, iMac или закрытом MacBook он разблокирует экран, подтверждает sudo и запросы администратора, разблокирует 1Password и Bitwarden и подписывает коммиты SSH и Git. Это не Touch ID, и он не притворяется им: это отдельное устройство со своим датчиком и своей моделью безопасности, которое к тому же работает на Windows и Linux."),
+  ("Можно ли использовать его вместе с Touch ID?",
+   "Да, но некоторые запросы принимают только Touch ID, пока он активен. Вход по passkey, автозаполнение паролей в Safari и приложения вроде Chrome, которые запрашивают Touch ID напрямую, принимают только датчик Apple, поэтому immurok подтвердить их не может. Так будет, пока Touch ID доступен: закройте крышку MacBook или отключите Magic Keyboard с Touch ID, и эти запросы попросят пароль. Всё остальное работает параллельно, отключать ничего не нужно. immurok не меняет поведение Touch ID, любой из них снимает блокировку экрана и подтверждает запросы администратора, а подпись SSH и Git, разблокировка менеджера паролей и коды TOTP в любом случае идут через immurok."),
   ("Нужна ли подписка?",
    "Нет. Ни подписки, ни аккаунта, ни облачного сервиса. Вы платите за устройство один раз. Приложения для macOS, Windows и Linux бесплатны, обновления прошивки тоже. Ничего не перестанет работать, даже если вы никогда не подключите устройство к интернету, потому что ему это не нужно."),
   ("Как сбросить и что делать при потере?",
@@ -315,7 +327,9 @@ LANGS = {
   ("Wat is het verschil met een YubiKey, een wachtwoordmanager of Touch ID?",
    "Andere laag, en ze vullen elkaar aan. Een YubiKey en passkeys bewijzen aan een website wie je bent. immurok haalt de wachtwoordwrijving weg op de machine die voor je staat: scherm ontgrendelen, sudo, beheerdersvragen, SSH- en Git-ondertekening. Een wachtwoordmanager bewaart je wachtwoorden; immurok ontgrendelt 1Password en Bitwarden met een aanraking op macOS, Windows en Linux en houdt TOTP-seeds op het apparaat, zodat je tweefactorgeheimen niet in een desktop-app staan. Touch ID is Apple's eigen sensor, vastgeklonken aan de Secure Enclave, gesloten voor derden, en bestaat gewoonweg niet op een Mac mini of een extern toetsenbord. immurok is een zelfstandig apparaat: sudo en beheerdersvragen lopen via PAM, een echt systeemmechanisme, en schermontgrendeling gebruikt een apart gedocumenteerde route."),
   ("Bestaat er een losse Touch ID voor de Mac?",
-   "Van Apple niet. Touch ID zit alleen ingebouwd in MacBooks en in het Magic Keyboard met Touch ID, dat US$149 tot US$199 kost, een Mac met Apple Silicon vereist en de sensor vastmaakt aan een toetsenbord dat je misschien niet wilt. Een losse Touch ID-sensor bestaat niet, en omdat Touch ID vastzit aan de Secure Enclave kan een derde partij er ook geen maken. immurok komt het dichtst in de buurt: een zelfstandige draadloze vingerafdruksleutel die op je bureau ligt naast het toetsenbord dat je al gebruikt. Op een Mac mini, Mac Studio, iMac of dichtgeklapte MacBook ontgrendelt hij het scherm, keurt hij sudo en beheerdersvragen goed, ontgrendelt hij 1Password en Bitwarden en ondertekent hij SSH- en Git-commits. Het is geen Touch ID en doet zich niet zo voor: het is een apart apparaat met een eigen sensor en een eigen beveiligingsmodel, en het werkt ook op Windows en Linux."),
+   "Van Apple niet. Touch ID zit alleen ingebouwd in MacBooks en in het Magic Keyboard met Touch ID, dat US$149+ kost, een Mac met Apple Silicon vereist en de sensor vastmaakt aan een toetsenbord dat je misschien niet wilt. Een losse Touch ID-sensor bestaat niet, en omdat Touch ID vastzit aan de Secure Enclave kan een derde partij er ook geen maken. immurok komt het dichtst in de buurt: een zelfstandige draadloze vingerafdruksleutel die op je bureau ligt naast het toetsenbord dat je al gebruikt. Op een Mac mini, Mac Studio, iMac of dichtgeklapte MacBook ontgrendelt hij het scherm, keurt hij sudo en beheerdersvragen goed, ontgrendelt hij 1Password en Bitwarden en ondertekent hij SSH- en Git-commits. Het is geen Touch ID en doet zich niet zo voor: het is een apart apparaat met een eigen sensor en een eigen beveiligingsmodel, en het werkt ook op Windows en Linux."),
+  ("Kan ik hem samen met Touch ID gebruiken?",
+   "Ja, maar een paar verzoeken accepteren alleen Touch ID zolang dat actief is. Inloggen met een passkey, wachtwoorden automatisch invullen in Safari en apps zoals Chrome die rechtstreeks om Touch ID vragen, accepteren alleen de sensor van Apple zelf, dus immurok kan ze niet goedkeuren. Dat verandert zodra Touch ID niet beschikbaar is: sluit de klep van de MacBook of verbreek de verbinding met het Magic Keyboard met Touch ID, en die verzoeken vragen om je wachtwoord. Al het andere werkt naast elkaar en je hoeft niets uit te schakelen. immurok verandert niets aan het gedrag van Touch ID, beide ontgrendelen het scherm en keuren beheerdersverzoeken goed, en SSH- en Git-ondertekening, het ontgrendelen van je wachtwoordmanager en TOTP-codes lopen hoe dan ook via immurok."),
   ("Heb ik een abonnement nodig?",
    "Nee. Geen abonnement, geen account, geen clouddienst. Je betaalt één keer voor het apparaat. De apps voor macOS, Windows en Linux zijn gratis, en firmware-updates ook. Er stopt niets met werken als je het apparaat nooit met internet verbindt, want dat hoeft niet."),
   ("Hoe reset ik hem, en wat als ik hem kwijtraak?",
@@ -356,7 +370,9 @@ LANGS = {
   ("Czym różni się od YubiKey, menedżera haseł albo Touch ID?",
    "To inna warstwa i dobrze się uzupełniają. YubiKey i passkeys dowodzą stronie internetowej, kim jesteś. immurok usuwa mordęgę z hasłem na komputerze, który masz przed sobą: odblokowanie ekranu, sudo, pytania administratora, podpisywanie SSH i Git. Menedżer haseł przechowuje hasła; immurok odblokowuje 1Password i Bitwarden dotknięciem na macOS, Windows i Linux i trzyma nasiona TOTP w samym urządzeniu, żeby sekrety dwuskładnikowe nie leżały w aplikacji na pulpicie. Touch ID to własny czytnik Apple, zespolony z Secure Enclave, zamknięty dla firm trzecich, a w Mac mini czy klawiaturze zewnętrznej po prostu go nie ma. immurok jest urządzeniem niezależnym: sudo i pytania administratora idą przez PAM, czyli prawdziwy mechanizm systemowy, a odblokowanie ekranu korzysta z osobno udokumentowanej ścieżki."),
   ("Czy istnieje samodzielny Touch ID do Maca?",
-   "Od Apple nie. Touch ID jest tylko wbudowany w MacBooki i w Magic Keyboard z Touch ID, która kosztuje od US$149 do US$199, wymaga Maca z Apple Silicon i wiąże czytnik z klawiaturą, której możesz wcale nie chcieć. Samodzielny czytnik Touch ID nie istnieje, a ponieważ Touch ID jest zespolony z Secure Enclave, firma trzecia też go nie zrobi. immurok jest najbliżej tego: samodzielny bezprzewodowy klucz z czytnikiem linii papilarnych, który leży na biurku obok klawiatury, której już używasz. Na Mac mini, Mac Studio, iMacu albo zamkniętym MacBooku odblokowuje ekran, zatwierdza sudo i pytania administratora, odblokowuje 1Password i Bitwarden oraz podpisuje commity SSH i Git. To nie jest Touch ID i nie udaje go: to osobne urządzenie z własnym czytnikiem i własnym modelem bezpieczeństwa, które działa też na Windows i Linuksie."),
+   "Od Apple nie. Touch ID jest tylko wbudowany w MacBooki i w Magic Keyboard z Touch ID, która kosztuje US$149+, wymaga Maca z Apple Silicon i wiąże czytnik z klawiaturą, której możesz wcale nie chcieć. Samodzielny czytnik Touch ID nie istnieje, a ponieważ Touch ID jest zespolony z Secure Enclave, firma trzecia też go nie zrobi. immurok jest najbliżej tego: samodzielny bezprzewodowy klucz z czytnikiem linii papilarnych, który leży na biurku obok klawiatury, której już używasz. Na Mac mini, Mac Studio, iMacu albo zamkniętym MacBooku odblokowuje ekran, zatwierdza sudo i pytania administratora, odblokowuje 1Password i Bitwarden oraz podpisuje commity SSH i Git. To nie jest Touch ID i nie udaje go: to osobne urządzenie z własnym czytnikiem i własnym modelem bezpieczeństwa, które działa też na Windows i Linuksie."),
+  ("Czy mogę używać go razem z Touch ID?",
+   "Tak, ale kilka monitów przyjmuje tylko Touch ID, dopóki jest on aktywny. Logowanie kluczem passkey, autouzupełnianie haseł w Safari oraz aplikacje takie jak Chrome, które proszą o Touch ID bezpośrednio, akceptują tylko czujnik Apple, więc immurok ich nie zatwierdzi. To się zmienia, gdy Touch ID jest niedostępny: zamknij pokrywę MacBooka albo odłącz klawiaturę Magic Keyboard z Touch ID, a te monity poproszą o hasło. Wszystko inne działa obok siebie i niczego nie trzeba wyłączać. immurok nie zmienia działania Touch ID, każdy z nich odblokowuje ekran i zatwierdza monity administratora, a podpisywanie SSH i Git, odblokowanie menedżera haseł i kody TOTP zawsze przechodzą przez immurok."),
   ("Czy potrzebny jest abonament?",
    "Nie. Bez abonamentu, bez konta, bez usługi chmurowej. Płacisz raz za urządzenie. Aplikacje na macOS, Windows i Linux są darmowe, aktualizacje firmware też. Nic nie przestanie działać, jeśli nigdy nie podłączysz urządzenia do internetu, bo nie musi być podłączone."),
   ("Jak go zresetować i co, jeśli go zgubię?",
@@ -397,7 +413,9 @@ LANGS = {
   ("Apa bedanya dengan YubiKey, pengelola kata sandi, atau Touch ID?",
    "Lapisannya berbeda dan justru saling melengkapi. YubiKey dan passkey membuktikan identitas Anda kepada sebuah situs web. immurok menghilangkan repotnya mengetik kata sandi di komputer yang ada di depan Anda: membuka kunci layar, sudo, permintaan administrator, penandatanganan SSH dan Git. Pengelola kata sandi menyimpan kata sandi Anda; immurok membuka kunci 1Password dan Bitwarden dengan satu sentuhan di macOS, Windows, dan Linux, dan menyimpan seed TOTP di dalam perangkat, sehingga kunci dua faktor Anda tidak menumpuk di aplikasi desktop. Touch ID adalah sensor milik Apple sendiri, menyatu dengan Secure Enclave, tertutup bagi pihak ketiga, dan memang tidak ada di Mac mini atau keyboard eksternal. immurok adalah perangkat mandiri: sudo dan permintaan administrator lewat PAM, mekanisme sistem yang sebenarnya, sedangkan membuka kunci layar memakai jalur bantu yang didokumentasikan terpisah."),
   ("Apakah ada Touch ID mandiri untuk Mac?",
-   "Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149 sampai US$199, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux."),
+   "Dari Apple tidak ada. Touch ID hanya tersedia tertanam di MacBook dan di Magic Keyboard dengan Touch ID, yang harganya US$149+, butuh Mac dengan Apple Silicon, dan mengikat sensornya ke keyboard yang mungkin tidak Anda inginkan. Sensor Touch ID lepas tidak ada, dan karena Touch ID menyatu dengan Secure Enclave, pihak ketiga juga tidak bisa membuatnya. immurok adalah yang paling mendekati: kunci sidik jari nirkabel mandiri yang diletakkan di meja di samping keyboard yang sudah Anda pakai. Di Mac mini, Mac Studio, iMac, atau MacBook yang tertutup, ia membuka kunci layar, menyetujui sudo dan permintaan administrator, membuka kunci 1Password dan Bitwarden, serta menandatangani commit SSH dan Git. Ini bukan Touch ID dan tidak berpura-pura menjadi Touch ID: ini perangkat terpisah dengan sensor sendiri dan model keamanan sendiri, dan juga berjalan di Windows dan Linux."),
+  ("Bisakah dipakai bersama Touch ID?",
+   "Bisa, tetapi beberapa permintaan hanya menerima Touch ID selama Touch ID aktif. Masuk dengan passkey, IsiOtomatis kata sandi di Safari, dan aplikasi seperti Chrome yang meminta Touch ID secara langsung hanya menerima sensor milik Apple, jadi immurok tidak bisa menyetujuinya. Itu berubah saat Touch ID tidak tersedia: tutup MacBook atau putuskan sambungan Magic Keyboard dengan Touch ID, dan permintaan itu beralih meminta kata sandi. Selebihnya keduanya berjalan berdampingan dan tidak ada yang perlu dimatikan. immurok tidak mengubah cara kerja Touch ID, keduanya bisa membuka kunci layar dan menyetujui permintaan admin, dan tanda tangan SSH dan Git, buka kunci pengelola kata sandi, serta kode TOTP selalu lewat immurok."),
   ("Apakah perlu langganan?",
    "Tidak. Tanpa langganan, tanpa akun, tanpa layanan cloud. Anda membayar sekali untuk perangkatnya. Aplikasi macOS, Windows, dan Linux gratis, begitu juga pembaruan firmware. Tidak ada yang berhenti bekerja meski perangkat tidak pernah Anda sambungkan ke internet, karena memang tidak perlu."),
   ("Bagaimana cara reset, dan bagaimana kalau hilang?",
@@ -439,7 +457,9 @@ LANGS = {
   ("和 YubiKey、密码管理器、Touch ID 有什么区别",
    "层次不同，可以一起用。YubiKey 和 passkey 解决的是向网站证明你是谁。immurok 解决的是眼前这台电脑上输密码的麻烦：解锁屏幕、sudo、管理员提示、SSH 和 Git 签名。密码管理器保存你的密码；immurok 在 macOS、Windows、Linux 上都能一碰解锁 1Password 和 Bitwarden，还能把 TOTP 种子存在设备里，这样两步验证的种子就不用躺在桌面 App 中。Touch ID 是苹果自己的传感器，和 Secure Enclave 焊死在一起，第三方用不了，而且 Mac mini 和外接键盘上根本就没有。immurok 是一台独立设备：sudo 和管理员提示走 PAM 这一真实的系统机制，解锁屏幕走另一条单独文档化的辅助路径。"),
   ("有没有给 Mac 用的独立 Touch ID",
-   "苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149 到 US$199，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。"),
+   "苹果没有出过。Touch ID 只内置在 MacBook 和带 Touch ID 的妙控键盘里，那把键盘卖 US$149+，要求 Apple 芯片的 Mac，而且传感器和键盘绑死，你未必想要那把键盘。单独的 Touch ID 传感器不存在，Touch ID 和 Secure Enclave 焊在一起，第三方也做不出来。immurok 是最接近的东西：一把独立的无线指纹钥匙，放在桌上、挨着你现在用的任何键盘。在 Mac mini、Mac Studio、iMac 或合盖的 MacBook 上，它能解锁屏幕、批准 sudo 和管理员提示、解锁 1Password 和 Bitwarden、给 SSH 和 Git 提交签名。它不是 Touch ID，也不假装是：它是一台单独的设备，有自己的传感器和自己的安全模型，而且 Windows 和 Linux 也能用。"),
+  ("能和 Touch ID 一起用吗",
+   "能，但只要 Touch ID 可用，有些提示就只认 Touch ID。passkey 登录、Safari 的密码自动填充，以及 Chrome 这类直接请求 Touch ID 的 App，只接受苹果自己的传感器，immurok 批准不了。除非 Touch ID 不可用：合上 MacBook 的盖子，或者断开带 Touch ID 的妙控键盘，这些提示就会改为要你输入密码。其余场景两者并存，什么都不用关。immurok 不会改动 Touch ID 的行为，解锁屏幕和批准管理员提示时两个都认，SSH 和 Git 签名、密码管理器解锁、TOTP 验证码任何时候都走 immurok。"),
   ("需要订阅吗",
    "不需要。没有订阅、没有账号、没有云服务。设备买一次就好。macOS、Windows 和 Linux 的 App 免费，固件更新也免费。就算你从来不把设备连上网，也不会有任何功能停掉，因为它根本不需要联网。"),
   ("怎么重置，丢了怎么办",
@@ -481,7 +501,9 @@ LANGS = {
   ("和 YubiKey、密碼管理器、Touch ID 有什麼差別",
    "層次不同，可以一起用。YubiKey 和 passkey 解決的是向網站證明你是誰。immurok 解決的是眼前這台電腦上輸入密碼的麻煩：解鎖螢幕、sudo、系統管理員提示、SSH 和 Git 簽章。密碼管理器保存你的密碼；immurok 在 macOS、Windows、Linux 上都能一碰解鎖 1Password 和 Bitwarden，還能把 TOTP 種子存在裝置裡，這樣兩步驟驗證的種子就不用躺在桌面應用程式中。Touch ID 是蘋果自家的感測器，和 Secure Enclave 綁死在一起，第三方用不了，而且 Mac mini 和外接鍵盤上根本就沒有。immurok 是一台獨立裝置：sudo 和系統管理員提示走 PAM 這個真實的系統機制，解鎖螢幕走另一條單獨記錄在文件裡的輔助路徑。"),
   ("有沒有給 Mac 用的獨立 Touch ID",
-   "蘋果沒有出過。Touch ID 只內建在 MacBook 和帶 Touch ID 的巧控鍵盤裡，那把鍵盤賣 US$149 到 US$199，需要 Apple 晶片的 Mac，而且感測器和鍵盤綁死，你未必想要那把鍵盤。單獨的 Touch ID 感測器並不存在，Touch ID 和 Secure Enclave 綁在一起，第三方也做不出來。immurok 是最接近的東西：一把獨立的無線指紋鑰匙，放在桌上、挨著你現在用的任何鍵盤。在 Mac mini、Mac Studio、iMac 或闔上的 MacBook 上，它能解鎖螢幕、核准 sudo 和系統管理員提示、解鎖 1Password 和 Bitwarden、為 SSH 和 Git 提交簽章。它不是 Touch ID，也不假裝是：它是一台單獨的裝置，有自己的感測器和自己的安全模型，而且 Windows 和 Linux 也能用。"),
+   "蘋果沒有出過。Touch ID 只內建在 MacBook 和帶 Touch ID 的巧控鍵盤裡，那把鍵盤賣 US$149+，需要 Apple 晶片的 Mac，而且感測器和鍵盤綁死，你未必想要那把鍵盤。單獨的 Touch ID 感測器並不存在，Touch ID 和 Secure Enclave 綁在一起，第三方也做不出來。immurok 是最接近的東西：一把獨立的無線指紋鑰匙，放在桌上、挨著你現在用的任何鍵盤。在 Mac mini、Mac Studio、iMac 或闔上的 MacBook 上，它能解鎖螢幕、核准 sudo 和系統管理員提示、解鎖 1Password 和 Bitwarden、為 SSH 和 Git 提交簽章。它不是 Touch ID，也不假裝是：它是一台單獨的裝置，有自己的感測器和自己的安全模型，而且 Windows 和 Linux 也能用。"),
+  ("能和 Touch ID 一起用嗎",
+   "能，但只要 Touch ID 可用，有些提示就只認 Touch ID。passkey 登入、Safari 的密碼自動填寫，以及 Chrome 這類直接要求 Touch ID 的 App，只接受蘋果自己的感測器，immurok 核准不了。除非 Touch ID 不可用：闔上 MacBook，或者中斷帶 Touch ID 的巧控鍵盤連線，這些提示就會改為要你輸入密碼。其餘場景兩者並存，什麼都不用關。immurok 不會改動 Touch ID 的行為，解鎖螢幕和核准系統管理員提示時兩個都認，SSH 和 Git 簽章、密碼管理器解鎖、TOTP 驗證碼任何時候都走 immurok。"),
   ("需要訂閱嗎",
    "不需要。沒有訂閱、沒有帳號、沒有雲端服務。裝置買一次就好。macOS、Windows 和 Linux 的應用程式免費，韌體更新也免費。就算你從來不把裝置連上網路，也不會有任何功能停掉，因為它根本不需要連網。"),
   ("怎麼重置，遺失了怎麼辦",
@@ -504,7 +526,7 @@ PRODUCT = {
  "h1": "immurok：Mac / Windows / Linux 用ワイヤレス指紋キー",
  "h2": "immurok IK-1 の概要",
  "summary": "immurok IK-1 は Mac / Windows / Linux 用の単体ワイヤレス指紋キー（Bluetooth LE）です。指を一度触れるだけで画面ロックの解除、sudo と管理者承認、SSH と Git のコミット署名、1Password や Bitwarden の解除ができます。指紋はキーの中にだけ保存され、クラウドもアカウントもサブスクリプションもありません。",
- "price": "価格：US$69（買い切り）。予約受付中、2026 年 12 月発送予定。",
+ "price": "価格：US$69（買い切り）。予約販売で在庫はなく、いまのご注文は約 30 日後の出荷です。",
  "labels": ["接続", "センサー", "バッテリー", "本体", "サイズ", "対応 OS"],
  "values": ["Bluetooth LE、2 台まで登録", "静電容量式、照合 0.5 秒未満", "110 mAh、USB-C、1 回の充電で 1 か月以上", "アルマイト処理アルミニウム", "44 × 44 × 14.2 mm、約 40 g", "macOS 13 以降、Windows 10/11、Linux"],
 },
@@ -512,7 +534,7 @@ PRODUCT = {
  "h1": "immurok: llave de huella dactilar inalámbrica para Mac, Windows y Linux",
  "h2": "immurok IK-1 de un vistazo",
  "summary": "immurok IK-1 es una llave de huella dactilar inalámbrica independiente (Bluetooth LE) para Mac, Windows y Linux. Un toque desbloquea la pantalla, aprueba sudo y los avisos de administrador, firma commits de SSH y Git y desbloquea 1Password o Bitwarden. Las huellas se guardan en la llave; sin nube, sin cuenta y sin suscripción.",
- "price": "Precio: US$69, pago único. En reserva, se envía en diciembre de 2026.",
+ "price": "Precio: US$69, pago único. Es una reserva: no hay stock, y los pedidos de hoy se envían en unos 30 días.",
  "labels": ["Conectividad", "Sensor", "Batería", "Cuerpo", "Tamaño", "Compatible con"],
  "values": ["Bluetooth LE, hasta 2 ordenadores", "Capacitivo, <500 ms", "110 mAh, USB-C, más de 1 mes por carga", "Aluminio anodizado", "44 × 44 × 14,2 mm, ~40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -520,7 +542,7 @@ PRODUCT = {
  "h1": "immurok: chave de impressão digital sem fio para Mac, Windows e Linux",
  "h2": "immurok IK-1 em resumo",
  "summary": "O immurok IK-1 é uma chave de impressão digital sem fio independente (Bluetooth LE) para Mac, Windows e Linux. Um toque desbloqueia a tela, aprova sudo e pedidos de administrador, assina commits de SSH e Git e desbloqueia o 1Password ou o Bitwarden. As impressões digitais ficam guardadas na chave; sem nuvem, sem conta e sem assinatura.",
- "price": "Preço: US$69, pagamento único. Em pré-venda, envio em dezembro de 2026.",
+ "price": "Preço: US$69, pagamento único. É uma pré-venda: não há estoque, e os pedidos de hoje são enviados em cerca de 30 dias.",
  "labels": ["Conectividade", "Sensor", "Bateria", "Corpo", "Tamanho", "Compatível com"],
  "values": ["Bluetooth LE, até 2 computadores", "Capacitivo, <500 ms", "110 mAh, USB-C, mais de 1 mês por carga", "Alumínio anodizado", "44 × 44 × 14,2 mm, ~40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -528,7 +550,7 @@ PRODUCT = {
  "h1": "immurok: kabelloser Fingerabdruck-Schlüssel für Mac, Windows und Linux",
  "h2": "immurok IK-1 auf einen Blick",
  "summary": "immurok IK-1 ist ein eigenständiger kabelloser Fingerabdruck-Schlüssel (Bluetooth LE) für Mac, Windows und Linux. Eine Berührung entsperrt den Bildschirm, bestätigt sudo und Admin-Abfragen, signiert SSH- und Git-Commits und entsperrt 1Password oder Bitwarden. Die Fingerabdrücke bleiben auf dem Schlüssel; keine Cloud, kein Konto, kein Abo.",
- "price": "Preis: US$69, einmalig. Vorbestellung, Versand im Dezember 2026.",
+ "price": "Preis: US$69, einmalig. Vorbestellung, nicht auf Lager: Bestellungen von heute werden in etwa 30 Tagen versandt.",
  "labels": ["Verbindung", "Sensor", "Akku", "Gehäuse", "Größe", "Kompatibel mit"],
  "values": ["Bluetooth LE, bis zu 2 Computer", "Kapazitiv, <500 ms", "110 mAh, USB-C, über 1 Monat pro Ladung", "Eloxiertes Aluminium", "44 × 44 × 14,2 mm, ca. 40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -536,7 +558,7 @@ PRODUCT = {
  "h1": "immurok: Mac, Windows, Linux용 무선 지문 키",
  "h2": "immurok IK-1 한눈에 보기",
  "summary": "immurok IK-1은 Mac, Windows, Linux용 독립형 무선 지문 키(Bluetooth LE)입니다. 한 번의 터치로 화면 잠금을 해제하고, sudo와 관리자 승인을 처리하고, SSH와 Git 커밋에 서명하고, 1Password나 Bitwarden을 잠금 해제합니다. 지문은 키 안에만 저장되며 클라우드, 계정, 구독이 없습니다.",
- "price": "가격: US$69, 1회 결제. 예약 판매 중, 2026년 12월 발송.",
+ "price": "가격: US$69, 1회 결제. 예약 판매라 재고가 없으며, 지금 주문하면 약 30일 후에 발송됩니다.",
  "labels": ["연결", "센서", "배터리", "본체", "크기", "지원 OS"],
  "values": ["Bluetooth LE, 최대 2대", "정전식, 0.5초 이내 인식", "110 mAh, USB-C, 1회 충전으로 1개월 이상", "아노다이징 알루미늄", "44 × 44 × 14.2 mm, 약 40 g", "macOS 13 이상, Windows 10/11, Linux"],
 },
@@ -544,7 +566,7 @@ PRODUCT = {
  "h1": "immurok: беспроводной ключ с отпечатком пальца для Mac, Windows и Linux",
  "h2": "immurok IK-1 кратко",
  "summary": "immurok IK-1 — автономный беспроводной ключ с датчиком отпечатка пальца (Bluetooth LE) для Mac, Windows и Linux. Одно касание разблокирует экран, подтверждает sudo и запросы администратора, подписывает коммиты SSH и Git и открывает 1Password или Bitwarden. Отпечатки хранятся только на ключе; без облака, аккаунта и подписки.",
- "price": "Цена: US$69, разовый платёж. Предзаказ, отправка в декабре 2026 года.",
+ "price": "Цена: US$69, разовый платёж. Это предзаказ: товара на складе нет, заказы, сделанные сейчас, отправляются примерно через 30 дней.",
  "labels": ["Подключение", "Датчик", "Батарея", "Корпус", "Размер", "Совместимость"],
  "values": ["Bluetooth LE, до 2 компьютеров", "Ёмкостный, <500 мс", "110 мА·ч, USB-C, более месяца от одной зарядки", "Анодированный алюминий", "44 × 44 × 14,2 мм, ~40 г", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -552,7 +574,7 @@ PRODUCT = {
  "h1": "immurok: draadloze vingerafdruksleutel voor Mac, Windows en Linux",
  "h2": "immurok IK-1 in het kort",
  "summary": "immurok IK-1 is een losse draadloze vingerafdruksleutel (Bluetooth LE) voor Mac, Windows en Linux. Eén aanraking ontgrendelt het scherm, keurt sudo en beheerdersprompts goed, ondertekent SSH- en Git-commits en ontgrendelt 1Password of Bitwarden. Vingerafdrukken blijven op de sleutel; geen cloud, geen account, geen abonnement.",
- "price": "Prijs: US$69, eenmalig. Pre-order, verzending in december 2026.",
+ "price": "Prijs: US$69, eenmalig. Dit is een pre-order: niet op voorraad, bestellingen van nu worden over ongeveer 30 dagen verzonden.",
  "labels": ["Verbinding", "Sensor", "Batterij", "Behuizing", "Afmetingen", "Werkt met"],
  "values": ["Bluetooth LE, tot 2 computers", "Capacitief, <500 ms", "110 mAh, USB-C, ruim een maand per lading", "Geanodiseerd aluminium", "44 × 44 × 14,2 mm, ~40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -560,7 +582,7 @@ PRODUCT = {
  "h1": "immurok: bezprzewodowy klucz z czytnikiem linii papilarnych do komputerów Mac, Windows i Linux",
  "h2": "immurok IK-1 w skrócie",
  "summary": "immurok IK-1 to samodzielny bezprzewodowy klucz z czytnikiem linii papilarnych (Bluetooth LE) dla komputerów Mac, Windows i Linux. Jedno dotknięcie odblokowuje ekran, zatwierdza sudo i monity administratora, podpisuje commity SSH i Git oraz odblokowuje 1Password lub Bitwarden. Odciski palców pozostają na kluczu; bez chmury, konta i subskrypcji.",
- "price": "Cena: US$69, płatność jednorazowa. Przedsprzedaż, wysyłka w grudniu 2026.",
+ "price": "Cena: US$69, płatność jednorazowa. To przedsprzedaż: brak towaru w magazynie, zamówienia złożone teraz wysyłamy za około 30 dni.",
  "labels": ["Łączność", "Czujnik", "Bateria", "Obudowa", "Wymiary", "Działa z"],
  "values": ["Bluetooth LE, do 2 komputerów", "Pojemnościowy, <500 ms", "110 mAh, USB-C, ponad miesiąc na jednym ładowaniu", "Anodowane aluminium", "44 × 44 × 14,2 mm, ok. 40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -568,7 +590,7 @@ PRODUCT = {
  "h1": "immurok: kunci sidik jari nirkabel untuk Mac, Windows, dan Linux",
  "h2": "immurok IK-1 sekilas",
  "summary": "immurok IK-1 adalah kunci sidik jari nirkabel mandiri (Bluetooth LE) untuk Mac, Windows, dan Linux. Satu sentuhan membuka kunci layar, menyetujui sudo dan permintaan admin, menandatangani commit SSH dan Git, serta membuka 1Password atau Bitwarden. Sidik jari tersimpan di kunci saja; tanpa cloud, tanpa akun, tanpa langganan.",
- "price": "Harga: US$69, sekali bayar. Pra-pesan, dikirim Desember 2026.",
+ "price": "Harga: US$69, sekali bayar. Ini pra-pesan: stok belum tersedia, dan pesanan hari ini dikirim dalam waktu sekitar 30 hari.",
  "labels": ["Konektivitas", "Sensor", "Baterai", "Bodi", "Ukuran", "Kompatibel dengan"],
  "values": ["Bluetooth LE, hingga 2 komputer", "Kapasitif, <500 md", "110 mAh, USB-C, lebih dari 1 bulan per pengisian", "Aluminium anodisasi", "44 × 44 × 14,2 mm, ~40 g", "macOS 13+, Windows 10/11, Linux"],
 },
@@ -576,7 +598,7 @@ PRODUCT = {
  "h1": "immurok：Mac、Windows、Linux 通用的无线指纹密钥",
  "h2": "immurok IK-1 一览",
  "summary": "immurok IK-1 是一把独立的无线指纹密钥（Bluetooth LE），支持 Mac、Windows 和 Linux。轻触一下即可解锁屏幕、通过 sudo 和管理员授权、为 SSH 和 Git 提交签名、解锁 1Password 或 Bitwarden。指纹只保存在密钥内部，没有云端、没有账号、没有订阅。",
- "price": "价格：US$69，一次性付款。预售中，2026 年 12 月发货。",
+ "price": "价格：US$69，一次性付款。目前是预售、没有现货，现在下单大约 30 天后发货。",
  "labels": ["连接", "传感器", "电池", "机身", "尺寸", "支持系统"],
  "values": ["Bluetooth LE，最多绑定 2 台电脑", "电容式，识别 <500 ms", "110 mAh，USB-C，一次充电可用 1 个月以上", "阳极氧化铝", "44 × 44 × 14.2 mm，约 40 g", "macOS 13+、Windows 10/11、Linux"],
 },
@@ -584,7 +606,7 @@ PRODUCT = {
  "h1": "immurok：Mac、Windows、Linux 通用的無線指紋金鑰",
  "h2": "immurok IK-1 一覽",
  "summary": "immurok IK-1 是一把獨立的無線指紋金鑰（Bluetooth LE），支援 Mac、Windows 與 Linux。輕觸一下即可解鎖螢幕、通過 sudo 與管理員授權、為 SSH 與 Git 提交簽章、解鎖 1Password 或 Bitwarden。指紋只儲存在金鑰內部，沒有雲端、沒有帳號、沒有訂閱。",
- "price": "價格：US$69，一次付清。預購中，2026 年 12 月出貨。",
+ "price": "價格：US$69，一次付清。目前是預購、沒有現貨，現在下單大約 30 天後出貨。",
  "labels": ["連線", "感測器", "電池", "機身", "尺寸", "支援系統"],
  "values": ["Bluetooth LE，最多綁定 2 台電腦", "電容式，辨識 <500 ms", "110 mAh，USB-C，一次充電可用 1 個月以上", "陽極處理鋁合金", "44 × 44 × 14.2 mm，約 40 g", "macOS 13+、Windows 10/11、Linux"],
 },
@@ -649,7 +671,7 @@ def page_jsonld(data, code):
          "brand": {"@type": "Organization", "@id": SITE + "/#org", "name": "immurok"},
          "image": PRODUCT_IMAGES, "url": SITE + "/ik-1/", "sku": "IK1-SILVER", "gtin14": "00884400414250",
          "offers": {"@type": "Offer", "@id": SITE + "/ik-1/#offer", "url": SITE + "/ik-1/",
-                    "availability": "https://schema.org/PreOrder", "availabilityStarts": "2026-12-01",
+                    "availability": "https://schema.org/PreOrder", "availabilityStarts": "2026-12-11",
                     "priceCurrency": "USD", "price": "69", "priceValidUntil": "2027-09-14",
                     "itemCondition": "https://schema.org/NewCondition",
                     "seller": {"@id": SITE + "/#org"}}},
@@ -695,7 +717,7 @@ def render(code, data):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Analytics + consent (shared with every page; see js/analytics.js). -->
-  <script src="/js/analytics.js"></script>
+  <script src="{analytics}"></script>
 
   <title>{title}</title>
   <meta name="description" content="{desc}">
@@ -723,7 +745,7 @@ def render(code, data):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="{fonts}" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="{css}">
 
   <script type="application/ld+json">
 {jsonld}
@@ -787,7 +809,7 @@ def render(code, data):
     </div>
   </footer>
 
-  <script src="/js/main.js"></script>
+  <script src="{mainjs}"></script>
 </body>
 </html>
 '''.format(code=code, tag=tag(code), locale=locale(code),
@@ -796,7 +818,10 @@ def render(code, data):
            fonts=FONTS, h1=e(PRODUCT[code]["h1"]), product=product_block(code, data),
            footer_cols=FOOTER_COLS,
            navlogo=NAV_LOGO, back=e(data["back"]), buy=BUY, cta=e(data["cta"]),
-           lead=e(data["lead"]), items='\n'.join(items), langs=other_langs(code))
+           lead=e(data["lead"]), items='\n'.join(items), langs=other_langs(code),
+           css=html.escape(_bp.stamp('/css/style.css')),
+           analytics=html.escape(_bp.stamp('/js/analytics.js')),
+           mainjs=html.escape(_bp.stamp('/js/main.js')))
 
 
 # Simplified and Traditional Chinese share most characters but not the
