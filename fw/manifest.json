@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "latest": {
-    "version": "1.9.0",
+    "version": "1.9.3",
     "sec_version": 2,
     "format": "v2",
-    "url": "https://immurok.com/fw/immurok-ik1-v1.9.0.imfw",
-    "sha256": "0bb36647ef6cf22e99f403c1e18fe637c13474e2aaa5d294e7e49db6dded59a2",
-    "size": 197552,
+    "url": "https://immurok.com/fw/immurok-ik1-v1.9.3.imfw",
+    "sha256": "5fab5576904d4af5405ed527710d406bffb02d7a828ad12a0caca16a0f8edcc0",
+    "size": 197788,
     "min_direct": "1.6.0",
-    "notes": "Pairing, SSH signing and key generation are much faster and no longer fail when the computer only allows a short connection timeout. Fixes command responses being lost when the sensor was touched while a command was in progress. Fixes a neighbouring key store entry being corrupted when more than 26 API or 45 OTP entries were stored. Enrollment now rejects a finger that is already enrolled in another slot, and its last step no longer needs several retries."
+    "notes": "Fixes fast battery drain on 1.8.7 and 1.9.0, where the device could stay awake and empty the battery in about a day. The device no longer wakes a sleeping computer every 30 minutes. Fixes typing lag on other keyboards when Karabiner-Elements is running; on macOS, turn Bluetooth off and on once after updating for this fix to take effect."
   },
   "bridge": {
     "version": "1.6.0",

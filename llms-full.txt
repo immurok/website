@@ -53,6 +53,7 @@ Same sixteen answers as the English FAQ, translated: [日本語](https://immurok
 
 ## Blog
 
+- [Test immurok with your apps before you buy](https://immurok.com/blog/test-immurok-with-your-apps-before-you-buy/) (2026-11-30)
 - [Use an AI agent to debug immurok, and to add your own features](https://immurok.com/blog/use-an-ai-agent-to-debug-and-extend-immurok/) (2026-11-21)
 - [Thank you, 4,634 backers](https://immurok.com/blog/kickstarter-thank-you/) (2026-09-23)
 - [Making the local channel as trustworthy as the device](https://immurok.com/blog/making-the-local-channel-as-trustworthy-as-the-device/) (2026-09-06)
@@ -133,6 +134,12 @@ No. No subscription, no account, no cloud service. You pay once for the device. 
 Hold the button for about ten seconds to factory reset. The device erases everything, pairing keys, every enrolled fingerprint and any stored credentials, then restarts ready to pair again. That cannot be undone. To move the key to another computer without a full reset, choose Unpair in the app. If you lose the device, your fingerprints cannot be extracted from it: templates never leave the hardware, and forcing the case open trips a tamper switch that wipes everything and leaves the light steady red. Every unit includes a one-year warranty. For help, use the support address printed in the user manual and shown in the app, or email support .
 
 ## Blog post summaries
+
+### Test immurok with your apps before you buy
+
+2026-11-30. The immurok Mac app can now simulate a fingerprint touch. Install the free app, click Test, and see whether it unlocks 1Password, Bitwarden, or your own app. No device needed.
+
+https://immurok.com/blog/test-immurok-with-your-apps-before-you-buy/
 
 ### Use an AI agent to debug immurok, and to add your own features
 
