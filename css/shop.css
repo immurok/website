@@ -1,0 +1,71 @@
+/* Only shown after a buyer chooses to pre-order. */
+.order-limits {
+  width: min(480px, 100% - 32px);
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.order-limits::backdrop { background: rgba(13, 20, 14, 0.55); }
+.order-limits h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  font: 700 clamp(1.125rem, 4vw, 1.375rem)/1.25 var(--font-display);
+  color: var(--text);
+}
+.order-limits svg { flex: none; color: #965800; }
+.order-limits ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #fff8e8;
+  color: #65440d;
+  border-radius: var(--radius-sm);
+}
+.order-limits-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding: 16px 0 20px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+}
+.order-limits-check input {
+  flex: none;
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green-deep);
+}
+.order-limits :focus-visible { outline: 2px solid var(--green-deep); outline-offset: 3px; }
+.order-limits-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.order-limits-actions .btn { flex: 1; min-width: fit-content; padding: 13px 18px; font-size: 0.9375rem; }
+.order-limits-actions .btn-primary { flex-grow: 2; }
+.order-limits-actions .btn:disabled {
+  background: var(--bg-alt);
+  color: #626b60;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+@media (max-width: 360px), (max-height: 620px) {
+  .order-limits { padding: 16px; font-size: 0.875rem; line-height: 1.4; }
+  .order-limits ul { margin: 10px 0; padding: 10px 12px; gap: 8px; }
+  .order-limits-check { margin-top: 12px; padding: 12px 0; }
+  .order-limits-actions .btn { padding: 12px; font-size: 0.875rem; }
+}

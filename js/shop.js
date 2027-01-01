@@ -661,18 +661,37 @@
     });
   }
 
-  // Slide-in order panel. Opened by [data-open-order]; Esc, backdrop and the
-  // close button shut it and hand focus back to the opener.
+  // Each pre-order starts with a fresh acknowledgement. Only opening the
+  // drawer counts as adding the selected product to the cart.
   function setupOrderDrawer(doc) {
     var drawer = doc.querySelector('.order-drawer');
     var backdrop = doc.querySelector('.order-backdrop');
-    if (!drawer || !backdrop) return;
+    var limits = doc.querySelector('.order-limits');
+    if (!drawer || !backdrop || !limits) return;
+    var accepted = limits.querySelector('input[type="checkbox"]');
+    var next = limits.querySelector('[data-continue-order]');
     var opener = null;
-    function open(btn) {
+    var hideTimer;
+    function review(btn) {
       // An opener inside a menu is hidden by the time the drawer closes;
       // data-return-focus names the visible control to focus instead.
       var ret = btn && btn.getAttribute('data-return-focus');
       opener = (ret && doc.querySelector(ret)) || btn || null;
+      accepted.checked = false;
+      next.disabled = true;
+      limits.showModal();
+      limits.scrollTop = 0;
+    }
+    accepted.addEventListener('change', function () {
+      next.disabled = !accepted.checked;
+    });
+    limits.querySelector('[data-cancel-order]').addEventListener('click', function () {
+      limits.close();
+    });
+    next.addEventListener('click', function () {
+      if (!limits.open || !accepted.checked) return;
+      limits.close();
+      clearTimeout(hideTimer);
       drawer.hidden = false; backdrop.hidden = false;
       // next frame so the transition runs from the hidden state
       requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
@@ -681,21 +700,21 @@
       var first = drawer.querySelector('.order-close');
       if (first) first.focus();
       track('add_to_cart', ecommerceParams(currentSelection(doc)));
-    }
+    });
     function close() {
       drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
       doc.body.classList.remove('order-open');
-      setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 300);
+      hideTimer = setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 300);
       if (opener) opener.focus();
     }
     Array.prototype.forEach.call(doc.querySelectorAll('[data-open-order]'), function (btn) {
-      btn.addEventListener('click', function () { open(btn); });
+      btn.addEventListener('click', function () { review(btn); });
     });
     var closeBtn = drawer.querySelector('.order-close');
     if (closeBtn) closeBtn.addEventListener('click', close);
     backdrop.addEventListener('click', close);
-    doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !drawer.hidden) close(); });
+    doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !limits.open && !drawer.hidden) close(); });
   }
 
   return {
