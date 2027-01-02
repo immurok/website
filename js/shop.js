@@ -148,7 +148,9 @@
     var q = clampQty(qty);
     return { options: country.options.map(function (o) {
       return { kind: o.kind,
-               label: (o.kind === 'priority' ? 'Priority' : 'Tracked') + ' · ' + o.eta[0] + '–' + o.eta[1] + ' business days in transit',
+               label: o.eta[0] + '–' + o.eta[1] + ' business days' +
+                 (o.kind === 'priority' ? ' for priority delivery' :
+                  country.options.length > 1 ? ' for standard delivery' : ' for delivery'),
                usd: optionPrice(o, q), eta: o.eta };
     }) };
   }
@@ -177,8 +179,25 @@
   }
 
   function guessCountry(lang, countries) {
-    var m = /^[a-z]{2,3}-([A-Z]{2})\b/.exec(String(lang || ''));
-    return m && countries[m[1]] ? m[1] : '';
+    var m = /^[a-z]{2,3}-(?:[a-z]{4}-)?([a-z]{2})\b/i.exec(String(lang || ''));
+    var region = m && m[1].toUpperCase();
+    return region && countries[region] ? region : '';
+  }
+
+  async function detectShippingCountry(fetchImpl, lang, countries) {
+    try {
+      var data = await withTimeout(fetchImpl('/api/shipping-country', {
+        credentials: 'omit', cache: 'no-store'
+      }).then(function (response) {
+        return response.ok ? response.json() : null;
+      }), 2000);
+      var iso = data && data.country;
+      // A known but unsupported location must not default to a different market.
+      if (typeof iso === 'string' && /^[A-Z]{2}$/.test(iso) && iso !== 'XX') {
+        return countries[iso] ? iso : '';
+      }
+    } catch (e) { /* Offline or static preview. */ }
+    return guessCountry(lang, countries);
   }
 
   // shippingUsd null = country not chosen yet.
@@ -429,7 +448,11 @@
 
       var shipping = (typeof window !== 'undefined' && window.ikShipping && window.ikShipping.countries) || null;
       var countrySel = form.querySelector('select[name="country"]');
-      var shipBox = form.querySelector('.buy-shipping');
+      var countryEdited = false;
+      var estimate = form.querySelector('.delivery-estimate');
+      var preorder = form.querySelector('input[name="preorder"]');
+      var compatibility = form.querySelector('input[name="compatibility"]');
+      var importNote = form.querySelector('.buy-shipping-fine');
       var taxWrap = form.querySelector('.buy-taxid');
       var taxInput = taxWrap ? taxWrap.querySelector('input') : null;
       var taxLabel = taxWrap ? taxWrap.querySelector('.buy-taxid-label') : null;
@@ -453,7 +476,12 @@
           opt.value = iso; opt.textContent = shipping[iso].name;
           countrySel.appendChild(opt);
         });
-        countrySel.value = guessCountry(typeof navigator !== 'undefined' ? navigator.language : '', shipping);
+        detectShippingCountry(window.fetch, navigator.language, shipping).then(function (iso) {
+          // Never replace a manual choice or change a delivery estimate the buyer accepted.
+          if (!iso || countryEdited || countrySel.value || preorder.checked) return;
+          countrySel.value = iso;
+          render();
+        });
       } else if (countrySel) {
         var wrap = countrySel.closest('.buy-row');
         if (wrap) wrap.hidden = true;
@@ -476,44 +504,33 @@
         Object.keys(ga).forEach(function (k) { a[k] = ga[k]; });
         return a;
       }
-      function syncHref() {
-        var c = current();
-        btn.setAttribute('href', permalinkUrl(cfg.checkoutDomain, c.variant, c.qty, attributesFor(c)));
-      }
       function render() {
         var c = current();
         var country = countryObj();
         if (qtyValue) qtyValue.textContent = String(c.qty);
         if (qtyMinus) qtyMinus.disabled = c.qty <= 1;
         if (qtyPlus) qtyPlus.disabled = c.qty >= qtyMax;
+        var summary = shippingSummary(country, c.qty);
         if (sumSubtotal) {
-          var firstShip = country ? shippingSummary(country, c.qty).options[0].usd : null;
+          var firstShip = summary ? summary.options[0].usd : null;
           var t = orderTotals(price, c.qty, firstShip);
           sumSubtotal.textContent = money(t.subtotal);
           sumShipping.textContent = t.shipping === null ? 'Calculated at checkout' : money(t.shipping);
           sumTotal.textContent = money(t.total);
         }
-        if (shipBox) {
-          if (!country) {
-            shipBox.hidden = true;
-          } else {
-            var s = shippingSummary(country, c.qty);
-            // Buyers read the transit estimate as a delivery date, so it never
-            // appears without the pre-order sentence directly above it.
-            var lines = ['<div class="buy-shipping-lead">Pre-order: ships in <strong>about 30 days</strong>. '
-                         + 'The estimates below are transit time after it ships, not from today.</div>'];
-            lines = lines.concat(s.options.map(function (o) {
-              return '<div>Shipping <strong>' + money(o.usd) + '</strong> · ' + o.label + '</div>';
-            }));
-            // Policy: say who pays, never guess how much. estimateImportCharges
-            // stays available for internal checks but is not shown to buyers.
-            if (country.taxIncluded) lines.push('<div>Import taxes included in shipping.</div>');
-            else if (country.customs === 'none') lines.push('<div>No import charges.</div>');
-            else lines.push('<div class="buy-shipping-fine">Import duties, VAT and handling fees, if any, are charged by your local customs on delivery and are the recipient\'s responsibility.</div>');
-            shipBox.innerHTML = lines.join('');
-            shipBox.hidden = false;
-          }
+        if (estimate) {
+          estimate.textContent = summary ? ' Allow another ' + summary.options.map(function (o) {
+            return o.label;
+          }).join(' or ') + '.' : '';
         }
+        if (importNote) {
+          importNote.hidden = !country;
+          if (!country) importNote.textContent = '';
+          else if (country.taxIncluded) importNote.textContent = 'Import taxes included in shipping.';
+          else if (country.customs === 'none') importNote.textContent = 'No import charges.';
+          else importNote.textContent = "Import duties, VAT and handling fees, if any, are charged by your local customs on delivery and are the recipient's responsibility.";
+        }
+        var v = validateTaxId(country, c.taxId);
         if (taxWrap && taxInput) {
           var t = country && country.duties && country.duties.tax_id;
           if (!t) {
@@ -525,18 +542,23 @@
             taxInput.placeholder = t.placeholder || '';
             taxHint.textContent = t.hint || '';
           }
-          var v = validateTaxId(country, taxInput.value.trim());
           var showError = !v.ok && (taxTouched || taxInput.value.trim() !== '');
           taxError.textContent = showError ? v.message : '';
           taxError.hidden = !showError;
-          btn.classList.toggle('is-disabled', !v.ok);
-          btn.setAttribute('aria-disabled', v.ok ? 'false' : 'true');
         }
-        syncHref();
+        var ready = v.ok && preorder.checked && compatibility.checked;
+        btn.classList.toggle('is-disabled', !ready);
+        btn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+        if (ready) btn.setAttribute('href', permalinkUrl(cfg.checkoutDomain, c.variant, c.qty, attributesFor(c)));
+        else btn.removeAttribute('href');
       }
+      preorder.addEventListener('change', render);
+      compatibility.addEventListener('change', render);
       variantSel.addEventListener('change', render);
       qtySel.addEventListener('change', render);
       if (countrySel) countrySel.addEventListener('change', function () {
+        countryEdited = true;
+        preorder.checked = false;
         track('shipping_country_select', { country: countrySel.value });
         render();
       });
@@ -559,15 +581,21 @@
       else doc.addEventListener('ik-consent-granted', function () { sendPageView(analyticsCfg); }, { once: true });
 
       btn.addEventListener('click', function (ev) {
-        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
-        ev.preventDefault();
         var c = current();
         if (!validateTaxId(countryObj(), c.taxId).ok) {
+          ev.preventDefault();
           taxTouched = true;
           render();
           if (taxInput) taxInput.focus();
           return;
         }
+        if (!preorder.checked || !compatibility.checked) {
+          ev.preventDefault();
+          (preorder.checked ? compatibility : preorder).focus();
+          return;
+        }
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+        ev.preventDefault();
         var attrs = attributesFor(c);
         var extra = {
           countryCode: c.country || undefined,
@@ -638,11 +666,28 @@
       main.srcset = btn.getAttribute('data-srcset') || '';
       main.alt = btn.getAttribute('data-alt') || '';
     }
+    // Photo thumbs carry data-for="<color key>" (the swatch's data-3d value);
+    // only the chosen color's photos are shown. The 3D thumb has no data-for
+    // and is always there.
+    function applyColorPhotos() {
+      var key = currentVariant3d();
+      var first = null, activeShown = false;
+      Array.prototype.forEach.call(thumbs, function (t) {
+        var f = t.getAttribute('data-for');
+        var show = !f || f === key;
+        t.hidden = !show;
+        if (show && f && !first) first = t;
+        if (show && t.classList.contains('is-active')) activeShown = true;
+      });
+      if (!activeShown && first) select(first);
+    }
     Array.prototype.forEach.call(thumbs, function (btn, i) {
       btn.addEventListener('click', function () { select(btn); });
       btn.addEventListener('keydown', function (ev) {
         if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-        var j = (i + (ev.key === 'ArrowRight' ? 1 : thumbs.length - 1)) % thumbs.length;
+        var step = ev.key === 'ArrowRight' ? 1 : thumbs.length - 1;
+        var j = i;
+        do { j = (j + step) % thumbs.length; } while (thumbs[j].hidden && j !== i);
         thumbs[j].focus(); select(thumbs[j]); ev.preventDefault();
       });
     });
@@ -656,41 +701,31 @@
         if (variantSel) { variantSel.value = input.value; variantSel.dispatchEvent(new Event('change')); }
         var v = doc.querySelector('.order-item-variant');
         if (v) v.textContent = (input.getAttribute('data-color') || '') + ' · Pre-order';
+        var itemImg = doc.querySelector('.order-item-img');
+        if (itemImg) {
+          if (!itemImg.getAttribute('data-default-src')) itemImg.setAttribute('data-default-src', itemImg.getAttribute('src'));
+          itemImg.src = input.getAttribute('data-3d') === 'silver'
+            ? itemImg.getAttribute('data-default-src')
+            : (input.getAttribute('data-image') || itemImg.getAttribute('data-default-src'));
+        }
+        applyColorPhotos();
         apply3dVariant();
       });
     });
   }
 
-  // Each pre-order starts with a fresh acknowledgement. Only opening the
-  // drawer counts as adding the selected product to the cart.
+  // Opening the order drawer adds the selected product to the cart.
   function setupOrderDrawer(doc) {
     var drawer = doc.querySelector('.order-drawer');
     var backdrop = doc.querySelector('.order-backdrop');
-    var limits = doc.querySelector('.order-limits');
-    if (!drawer || !backdrop || !limits) return;
-    var accepted = limits.querySelector('input[type="checkbox"]');
-    var next = limits.querySelector('[data-continue-order]');
+    if (!drawer || !backdrop) return;
     var opener = null;
     var hideTimer;
-    function review(btn) {
+    function open(btn) {
       // An opener inside a menu is hidden by the time the drawer closes;
       // data-return-focus names the visible control to focus instead.
       var ret = btn && btn.getAttribute('data-return-focus');
       opener = (ret && doc.querySelector(ret)) || btn || null;
-      accepted.checked = false;
-      next.disabled = true;
-      limits.showModal();
-      limits.scrollTop = 0;
-    }
-    accepted.addEventListener('change', function () {
-      next.disabled = !accepted.checked;
-    });
-    limits.querySelector('[data-cancel-order]').addEventListener('click', function () {
-      limits.close();
-    });
-    next.addEventListener('click', function () {
-      if (!limits.open || !accepted.checked) return;
-      limits.close();
       clearTimeout(hideTimer);
       drawer.hidden = false; backdrop.hidden = false;
       // next frame so the transition runs from the hidden state
@@ -700,7 +735,7 @@
       var first = drawer.querySelector('.order-close');
       if (first) first.focus();
       track('add_to_cart', ecommerceParams(currentSelection(doc)));
-    });
+    }
     function close() {
       drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
@@ -709,12 +744,12 @@
       if (opener) opener.focus();
     }
     Array.prototype.forEach.call(doc.querySelectorAll('[data-open-order]'), function (btn) {
-      btn.addEventListener('click', function () { review(btn); });
+      btn.addEventListener('click', function () { open(btn); });
     });
     var closeBtn = drawer.querySelector('.order-close');
     if (closeBtn) closeBtn.addEventListener('click', close);
     backdrop.addEventListener('click', close);
-    doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !limits.open && !drawer.hidden) close(); });
+    doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !drawer.hidden) close(); });
   }
 
   return {
@@ -737,6 +772,7 @@
     estimateImportCharges: estimateImportCharges,
     validateTaxId: validateTaxId,
     guessCountry: guessCountry,
+    detectShippingCountry: detectShippingCountry,
     shopifyCookies: shopifyCookies,
     pageViewPayload: pageViewPayload,
     gaIdsFromCookies: gaIdsFromCookies,

@@ -1,8 +1,9 @@
 // Parcel tracking lookup (/track/).
 //
-// Two ways in: a tracking number on its own, or a PledgeBox ID plus the
-// backer's first name, last name or full name. The name field only shows once
-// the first field looks like a PledgeBox ID. Submit POSTs { q, name } to
+// Two ways in: a tracking number on its own, or an order number plus the
+// first name, last name or full name on the order. Order numbers are an online
+// store order number with its # (#1025) or a PledgeBox ID (PBID…). The name
+// field only shows once the first field looks like one of those. Submit POSTs { q, name } to
 // /api/track (functions/api/track.js), which asks the forwarder for the
 // events. Everything the server returns is written with textContent: event
 // text comes from the carrier.
@@ -10,6 +11,7 @@
 // /track/?n=LP001234567CN fills the field and looks it up straight away, and
 // a successful tracking-number lookup puts that link in the address bar.
 // /track/?n=PBID… fills the field and waits for the name. ?q= works too.
+// (#1025 cannot be passed that way unencoded: # starts the URL fragment.)
 
 (function () {
   'use strict';
@@ -23,18 +25,20 @@
   var btn = form.querySelector('.trk-submit');
 
   function isPbid(v) { return /^\s*pbid/i.test(v); }
+  function isShopOrder(v) { return /^\s*#/.test(v); }
+  function isOrder(v) { return isPbid(v) || isShopOrder(v); }
 
-  // The name is only asked for with a PledgeBox ID.
-  function syncNameField() { nameField.hidden = !isPbid(input.value); }
+  // The name is only asked for with an order number.
+  function syncNameField() { nameField.hidden = !isOrder(input.value); }
 
   // Order states without a parcel to show.
   var ORDER_TEXT = {
-    pending: ['Not shipped yet', 'Your reward has not left our warehouse yet. We will email you the tracking number as soon as it ships.'],
-    packed: ['Packed, shipping soon', 'Your reward is packed and waiting for pickup. We will email you the tracking number as soon as it ships.'],
-    hold: ['On hold', 'We need to sort something out before this one can ship. Please email hello@immurok.com and mention your PledgeBox ID.'],
+    pending: ['Not shipped yet', 'Your order has not left our warehouse yet. We will email you the tracking number as soon as it ships.'],
+    packed: ['Packed, shipping soon', 'Your order is packed and waiting for pickup. We will email you the tracking number as soon as it ships.'],
+    hold: ['On hold', 'We need to sort something out before this one can ship. Please email hello@immurok.com and mention your order number.'],
     returned: ['Returned to us', 'This parcel came back to us. Please email hello@immurok.com so we can send it again.'],
     cancelled: ['Cancelled', 'This order is cancelled. If that is not what you expect, email hello@immurok.com.'],
-    shipped: ['Shipped', 'Your reward has shipped. The tracking number is not in our system yet; check back in a day or two.'],
+    shipped: ['Shipped', 'Your order has shipped. The tracking number is not in our system yet; check back in a day or two.'],
   };
 
   function el(tag, cls, text) {
@@ -102,7 +106,8 @@
     out.textContent = '';
     orders.forEach(function (o) {
       var box = el('section', 'trk-order');
-      if (o.pledgebox_id) box.appendChild(el('h2', 'trk-order-id', o.pledgebox_id));
+      var id = o.order || o.pledgebox_id;
+      if (id) box.appendChild(el('h2', 'trk-order-id', id));
       if (o.parcels.length) {
         o.parcels.forEach(function (p) { box.appendChild(parcelCard(p)); });
       } else {
@@ -118,7 +123,7 @@
   }
 
   // Keep the address bar in step: a tracking number is safe to share and
-  // bookmark, a PledgeBox ID or a name is not put there.
+  // bookmark, an order number or a name is not put there.
   function setUrl(number) {
     if (!window.history || !window.history.replaceState) return;
     try {
@@ -129,10 +134,10 @@
   function lookup() {
     var q = input.value.trim();
     var name = nameInput.value.trim();
-    var byOrder = isPbid(q);
+    var byOrder = isOrder(q);
     clearErrors();
     syncNameField();
-    if (!q) { showError(input, 'Enter your tracking number or your PledgeBox ID.'); return; }
+    if (!q) { showError(input, 'Enter your tracking number or your order number.'); return; }
     if (byOrder && !name) { showError(nameInput, 'Enter your first name, last name or full name.'); return; }
     btn.disabled = true;
     btn.classList.add('is-busy');
@@ -147,7 +152,7 @@
       if (r.res.ok && r.body.ok) {
         render(r.body.orders || []);
         setUrl(byOrder ? '' : q.toUpperCase().replace(/[\s-]+/g, ''));
-        if (window.gtag) window.gtag('event', 'track_lookup', { by: byOrder ? 'pbid' : 'number' });
+        if (window.gtag) window.gtag('event', 'track_lookup', { by: isPbid(q) ? 'pbid' : isShopOrder(q) ? 'order' : 'number' });
         return;
       }
       out.hidden = true;
@@ -167,7 +172,7 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); lookup(); });
   input.addEventListener('input', syncNameField);
 
-  // Deep link: ?n=<tracking number> looks it up at once; a PledgeBox ID is
+  // Deep link: ?n=<tracking number> looks it up at once; an order number is
   // filled in and the name asked for.
   var pre = '';
   try {
@@ -177,6 +182,6 @@
   if (pre && pre.length <= 60 && pre.indexOf('@') < 0) {
     input.value = pre;
     syncNameField();
-    if (isPbid(pre)) nameInput.focus(); else lookup();
+    if (isOrder(pre)) nameInput.focus(); else lookup();
   }
 })();

@@ -1,17 +1,17 @@
 <!--meta
 {
   "path": "/track/",
-  "title": "Track your reward | immurok",
-  "description": "Kickstarter backers: look up where your immurok IK-1 is with your tracking number, or your PledgeBox ID and name.",
-  "crumb": "Track your reward",
+  "title": "Track your order | immurok",
+  "description": "Look up where your immurok IK-1 is with your tracking number, or your order number (#1025 or PledgeBox ID) and name.",
+  "crumb": "Track your order",
   "noindex": true,
   "scripts": ["/js/track.js"]
 }
 -->
   <section class="page-hero">
-    <p class="page-eyebrow">Kickstarter backers</p>
-    <h1>Track your reward</h1>
-    <p class="page-lead">Enter your tracking number to see where your immurok IK-1 is. No tracking number yet? Use your PledgeBox ID and your name.</p>
+    <p class="page-eyebrow">Order tracking</p>
+    <h1>Track your order</h1>
+    <p class="page-lead">Enter your tracking number to see where your immurok IK-1 is. No tracking number yet? Use your order number and your name.</p>
   </section>
 
   <section class="section">
@@ -20,15 +20,15 @@
 
       <form class="buy-form cc-form trk-form" id="trk-form" novalidate data-endpoint="/api/track">
         <label class="buy-field">
-          <span>Tracking number or PledgeBox ID</span>
-          <input type="text" name="q" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="LP001234567CN or PBID…" aria-describedby="trk-hint">
-          <p class="buy-taxid-hint" id="trk-hint">The tracking number is in your shipping email. Your PledgeBox ID starts with PBID and is in the emails PledgeBox sent you.</p>
+          <span>Tracking number or order number</span>
+          <input type="text" name="q" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60" placeholder="LP001234567CN, #1025 or PBID…" aria-describedby="trk-hint">
+          <p class="buy-taxid-hint" id="trk-hint">Tracking number: in your shipping email. Ordered on immurok.com? Your order number starts with # (like #1025) and is in your order confirmation email. Kickstarter backer? Use your PledgeBox ID, which starts with PBID.</p>
           <p class="buy-taxid-error cc-error" data-error="q" role="alert" hidden></p>
         </label>
         <label class="buy-field" id="trk-name-field" hidden>
           <span>Your name</span>
           <input type="text" name="name" autocomplete="name" spellcheck="false" maxlength="100" placeholder="First name, last name or both" aria-describedby="trk-name-hint">
-          <p class="buy-taxid-hint" id="trk-name-hint">The name on your shipping address. We ask for it so nobody else can look up your order by its PledgeBox ID.</p>
+          <p class="buy-taxid-hint" id="trk-name-hint">The name on your shipping address. We ask for it so nobody else can look up your order by its number.</p>
           <p class="buy-taxid-error cc-error" data-error="name" role="alert" hidden></p>
         </label>
         <button type="submit" class="btn btn-primary btn-cta buy-btn trk-submit">Track</button>

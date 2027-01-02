@@ -18,6 +18,7 @@ id = "118327c2fb864100af7b8e32906f9459"
 # The same database holds track_orders and track_numbers for the parcel tracking lookup
 # (functions/api/track.js, page /track/). It is pushed from the private
 # shipping database: python3 ../shipping/sync_track_index.py
+# Optional HTTPS writes via /api/track-push require a separate TRACK_PUSH_KEY Pages secret.
 # Pages secrets it needs: JHY_APP_TOKEN, JHY_APP_KEY, TRACK_EMAIL_KEY.
 # They live in ../shipping/secrets.env (private repo); push them with
 #   python3 ../shipping/sync_track_index.py --push-secrets

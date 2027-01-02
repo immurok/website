@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <!-- Styles -->
-  <link rel="stylesheet" href="/css/style.css?v=d05c2e6b">
+  <link rel="stylesheet" href="/css/style.css?v=55c300aa">
 </head>
 <body>
 
@@ -82,11 +82,20 @@
         <p class="section-subtitle">The desktop app pairs with your immurok fingerprint key over Bluetooth LE for screen unlock, sudo authorization, and SSH signing.</p>
       </div>
 
+      <div class="dl-channel fade-in" hidden>
+        <div class="dl-channel-switch" role="group" aria-label="Release channel">
+          <button type="button" class="dl-channel-btn is-active" data-channel="stable" aria-pressed="true">Stable</button>
+          <button type="button" class="dl-channel-btn" data-channel="beta" aria-pressed="false">Beta</button>
+        </div>
+        <p class="dl-channel-note" data-stable="Recommended for most people." data-beta="Beta builds get new features first and may be less stable. The buttons below now download the latest beta.">Recommended for most people.</p>
+      </div>
+
       <div class="download-grid fade-in">
 
         <div class="download-card">
           <p class="download-card-platform">macOS</p>
           <h2 class="download-card-title">immurok for Mac</h2>
+          <p class="download-card-version" data-product="mac" hidden></p>
           <p class="download-card-req">macOS 13.0+ &middot; Universal (Apple Silicon &amp; Intel)</p>
           <div class="dl-menu">
             <button type="button" class="btn btn-primary download-card-cta dl-menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="dl-menu-mac">
@@ -96,7 +105,7 @@
             </button>
             <ul class="dl-menu-list" id="dl-menu-mac" role="menu" aria-label="macOS downloads">
               <li role="none"><a role="menuitem" href="/download/mac" rel="nofollow">pkg <span>Signed installer</span></a></li>
-              <li role="none">
+              <li role="none" data-stable-only>
                 <button type="button" role="menuitem" class="dl-menu-copy" data-copy="brew install --cask immurok/tap/immurok">
                   Homebrew <span class="dl-menu-copy-hint">Click to copy</span>
                   <code>brew install --cask immurok/tap/immurok</code>
@@ -110,6 +119,7 @@
         <div class="download-card">
           <p class="download-card-platform">Windows</p>
           <h2 class="download-card-title">immurok for Windows</h2>
+          <p class="download-card-version" data-product="win" hidden></p>
           <p class="download-card-req">Windows 10 / 11 &middot; separate x64 &amp; Arm64 installers</p>
           <div class="dl-menu">
             <button type="button" class="btn btn-primary download-card-cta dl-menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="dl-menu-win">
@@ -122,12 +132,13 @@
               <li role="none"><a role="menuitem" href="/download/win-arm64" rel="nofollow">Arm64 <span>Windows on Arm</span></a></li>
             </ul>
           </div>
-          <a href="https://github.com/immurok/app-win" target="_blank" rel="noopener" class="download-card-releases">Source code</a>
+          <p class="download-card-releases download-card-releases--static"><a href="/windows/check/">Will it work on my PC?</a> &middot; <a href="https://github.com/immurok/app-win" target="_blank" rel="noopener">Source code</a></p>
         </div>
 
         <div class="download-card">
           <p class="download-card-platform">Linux</p>
           <h2 class="download-card-title">immurok for Linux</h2>
+          <p class="download-card-version" data-product="linux" hidden></p>
           <p class="download-card-req">Debian / Ubuntu (.deb) &middot; Fedora (.rpm) &middot; Arch &middot; x64 &amp; Arm64</p>
           <div class="dl-menu">
             <button type="button" class="btn btn-primary download-card-cta dl-menu-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="dl-menu-linux">
@@ -149,6 +160,16 @@
           <a href="https://github.com/immurok/app-linux-rs" target="_blank" rel="noopener" class="download-card-releases">Source code</a>
         </div>
 
+      </div>
+
+      <!-- Beta firmware: shown only on the Beta channel. The link resolves to the
+           newest release of github.com/immurok/firmware (pre-releases included)
+           through functions/download/[target].js; js/download.js adds the
+           version number from /download/versions. -->
+      <div class="dl-firmware" hidden>
+        <p class="dl-firmware-title">Beta firmware <span class="dl-firmware-version"></span></p>
+        <p class="dl-firmware-notes">Firmware for the IK-1 key itself, for testers. <a class="dl-firmware-release" href="https://github.com/immurok/firmware/releases" target="_blank" rel="noopener">Release notes on GitHub</a></p>
+        <a class="dl-firmware-link" href="/download/firmware?channel=beta" rel="nofollow">Download beta firmware (.imfw)</a>
       </div>
 
     </div>
@@ -240,7 +261,7 @@
     </div>
   </footer>
 
-  <script src="/js/main.js?v=2dddd6bc"></script>
-  <script src="/js/download.js?v=4853fbbd" defer></script>
+  <script src="/js/main.js?v=991722c4"></script>
+  <script src="/js/download.js?v=245043a2" defer></script>
 </body>
 </html>

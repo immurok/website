@@ -19,6 +19,38 @@
         <p>The app checks <code>immurok.com/fw/manifest.json</code> and offers the latest build. Devices on 1.6.0 or later update directly; older devices go through the 1.6.0 bridge build first, which the app handles on its own. How the pipeline verifies a package is described in <a href="/blog/how-immurok-verifies-its-own-firmware/">How immurok verifies its own firmware</a>.</p>
 
         <div class="changelog-entry">
+          <h3>1.9.6 <span class="changelog-date">17 December 2026</span></h3>
+          <ul>
+            <li>Enrollment now takes 9 presses instead of 6, each at a slightly different position, so touches that land a bit off are accepted more often. Existing fingerprints keep working; enroll again to get the new template.</li>
+            <li>A press that covers too little of the sensor, or gives a messy image, is no longer counted and the app asks you to press again.</li>
+            <li>Adds an Improve Recognition setting that lowers the match threshold for fingers that are often rejected. Turning it on needs a fingerprint touch.</li>
+            <li>The same finger can be enrolled in two slots. It still cannot be both an authentication finger and the switch finger.</li>
+            <li>Adds a fingerprint test mode for the Fingerprint Test page in the apps.</li>
+            <li>Update the app before enrolling: macOS 1.6.18, Windows 0.8.0 or Linux 0.9.5-beta, or newer. Older versions show the wrong position guide, and older Linux versions can report a failed enrollment.</li>
+          </ul>
+        </div>
+
+        <div class="changelog-entry">
+          <h3>1.9.3 <span class="changelog-date">4 December 2026</span></h3>
+          <ul>
+            <li>Fixes fast battery drain on 1.8.7 and 1.9.0, where the device could stay awake and empty the battery in about a day.</li>
+            <li>The device no longer wakes a sleeping computer every 30 minutes.</li>
+            <li>Fixes typing lag on other keyboards when Karabiner-Elements is running. On macOS, turn Bluetooth off and on once after updating for this fix to take effect.</li>
+          </ul>
+        </div>
+
+        <div class="changelog-entry">
+          <h3>1.9.0 <span class="changelog-date">27 November 2026</span></h3>
+          <ul>
+            <li>Pairing, SSH signing and SSH key generation are faster: the main calculation takes about 0.4 seconds instead of 2.</li>
+            <li>Enrolling a finger that is already in another slot is now refused.</li>
+            <li>Fixes lost responses when the sensor was touched while a command was running.</li>
+            <li>Fixes a key store bug that could damage one entry when 27 or more API keys or 46 or more OTP entries were stored.</li>
+            <li>Fixes the last enrollment step needing several tries.</li>
+          </ul>
+        </div>
+
+        <div class="changelog-entry">
           <h3>1.8.7 <span class="changelog-date">18 November 2026</span></h3>
           <ul>
             <li>Fixes quick repeated taps being mistaken for a long press and locking the computer.</li>

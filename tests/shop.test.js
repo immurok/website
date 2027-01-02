@@ -168,10 +168,13 @@ const GB = { name: 'United Kingdom', taxIncluded: false,
   duties: { mode: 'ddu', vat: 0.20, duty: 0, threshold_usd: 0, threshold_basis: 'goods+shipping', fixed_fee_usd: 10.5 } };
 
 test('shippingSummary picks flat price or the tier for the quantity', () => {
-  assert.deepEqual(shop.shippingSummary(US, 3).options, [{ kind: 'tracked', label: 'Tracked · 5–9 business days in transit', usd: 6.9, eta: [5, 9] }]);
+  assert.deepEqual(shop.shippingSummary(US, 3).options, [{ kind: 'tracked', label: '5–9 business days for delivery', usd: 6.9, eta: [5, 9] }]);
   assert.equal(shop.shippingSummary(SA, 2).options[0].usd, 36.9);
   assert.equal(shop.shippingSummary(SA, 9).options[0].usd, 36.9);   // beyond the last tier: last tier
-  assert.equal(shop.shippingSummary(GB, 1).options.length, 2);
+  assert.deepEqual(shop.shippingSummary(GB, 1).options.map(o => o.label), [
+    '3–5 business days for standard delivery',
+    '1–2 business days for priority delivery',
+  ]);
   assert.equal(shop.shippingSummary(null, 1), null);
 });
 
@@ -218,6 +221,31 @@ test('guessCountry reads the region from a BCP47 tag', () => {
   assert.equal(shop.guessCountry('ko-KR', c), 'KR');
   assert.equal(shop.guessCountry('de', c), '');
   assert.equal(shop.guessCountry('fr-FR', c), '');
+});
+
+test('shipping uses the visitor country ahead of the browser locale', async () => {
+  const countries = { US, KR };
+  const from = country => async () => Response.json({ country });
+  assert.equal(await shop.detectShippingCountry(from('KR'), 'en-US', countries), 'KR');
+  assert.equal(await shop.detectShippingCountry(from('BR'), 'en-US', countries), '');
+  assert.equal(await shop.detectShippingCountry(from('XX'), 'ko-KR', countries), 'KR');
+});
+
+test('shipping falls back to an explicit locale region when lookup fails', async () => {
+  const countries = { US, KR, TW: {} };
+  const offline = async () => { throw new Error('offline'); };
+  const missing = async () => new Response('', { status: 404 });
+  assert.equal(await shop.detectShippingCountry(offline, 'zh-Hant-TW', countries), 'TW');
+  assert.equal(await shop.detectShippingCountry(missing, 'en-US', countries), 'US');
+  assert.equal(await shop.detectShippingCountry(offline, 'en', countries), '');
+});
+
+test('the shipping endpoint returns only a non-cacheable country code', async () => {
+  const { onRequestGet } = await import('../functions/api/shipping-country.js');
+  const response = onRequestGet({ request: { cf: { country: 'SG', city: 'Singapore' } } });
+  assert.deepEqual(await response.json(), { country: 'SG' });
+  assert.match(response.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(await onRequestGet({ request: {} }).json(), { country: '' });
 });
 
 test('orderTotals adds shipping only once a country is known', () => {

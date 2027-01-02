@@ -136,12 +136,27 @@ test('last-mile and replaced numbers resolve to the forwarder number', async () 
   assert.deepEqual(calls.map((c) => c.number), ['YWE0001', 'YWE0001']);
 });
 
-test('a number we never shipped is a 404 and is not sent to the forwarder', async () => {
+// The allowlist was switched off on 2026-12-11: a number that was never
+// synced is sent to the carrier as typed.
+test('a number that is not in the index is looked up at the forwarder directly', async () => {
   const env = await setup();
   stubForwarder({ ZZ99999999: TRACK_A });
-  const res = await ask(env, 'ZZ99999999');
+  const res = await ask(env, 'zz-9999 9999');
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.orders[0].pledgebox_id, '');
+  assert.equal(body.orders[0].parcels[0].tracking_number, 'ZZ99999999');
+  assert.equal(body.orders[0].parcels[0].events.length, 2);
+  assert.equal(JSON.stringify(body).includes('ALEX H'), false);
+  assert.deepEqual(calls.map((c) => c.number), ['ZZ99999999']);
+});
+
+test('a number no carrier knows is a 404', async () => {
+  const env = await setup();
+  stubForwarder({});
+  const res = await ask(env, 'ZZ00000000');
   assert.equal(res.status, 404);
-  assert.equal(calls.length, 0);
+  assert.equal(calls.length, 1);
 });
 
 test('PBID with first name, last name or full name returns the order', async () => {
@@ -411,4 +426,159 @@ test('last-mile number: the hand-over or service-provider number; blank until th
   assert.equal(api.shapeParcel4px({ deliveryOrderNo: '311376177367', serverNum: '4200743824489214490323596330440070', trackingList: [] }).last_mile_number, '4200743824489214490323596330440070');
   assert.equal(api.shapeParcel4px({ deliveryOrderNo: '4PX3000000000001CN', serverNum: '4PX3000000000001CN', trackingList: [] }).last_mile_number, '');
   assert.ok(!('last_mile_carrier' in api.shapeParcel({})));
+});
+
+// From 2026-11-23 the forwarder's gettrack no longer knows its own OC/SC
+// numbers, only the last-mile number; a few last-mile numbers were changed
+// outside the forwarder and only the OC number answers there.
+test('a forwarder parcel is asked by its last-mile number first, then by the forwarder number', async () => {
+  const env = await setup();
+  const num = env.CUSTOMS.raw.prepare('INSERT INTO track_numbers (num, shown, n, d, a) VALUES (?, ?, ?, ?, ?)');
+  num.run('OC0009', 'OC0009', 'OC0009', '2026-12-08', 'WNB0009YQ');
+  num.run('WNB0009YQ', 'WNB0009YQ', 'OC0009', '2026-12-08', 'WNB0009YQ');
+  num.run('POST0010', 'POST0010', 'OC0010', '2026-11-20', 'POST0010');   // changed outside the forwarder
+  stubForwarder({ WNB0009YQ: { ...TRACK_A, server_hawbcode: 'WNB0009YQ' }, OC0010: TRACK_A });
+
+  for (const q of ['WNB0009YQ', 'OC0009']) {
+    const p = (await (await ask(env, q)).json()).orders[0].parcels[0];
+    assert.equal(p.tracking_number, q);
+    assert.equal(p.events.length, 2);
+    assert.equal(p.last_mile_number, 'WNB0009YQ');
+  }
+  assert.deepEqual(calls.map((c) => c.number), ['WNB0009YQ', 'WNB0009YQ']);
+
+  calls.length = 0;
+  const p = (await (await ask(env, 'POST0010')).json()).orders[0].parcels[0];
+  assert.equal(p.events.length, 2);
+  assert.ok(!p.unavailable);
+  assert.deepEqual(calls.map((c) => c.number), ['POST0010', 'OC0010']);
+
+  calls.length = 0;
+  num.run('OC0011', 'OC0011', 'OC0011', '2026-12-08', 'WNB0011YQ');
+  const none = (await (await ask(env, 'OC0011')).json()).orders[0].parcels[0];
+  assert.equal(none.unavailable, true);
+  assert.deepEqual(calls.map((c) => c.number), ['WNB0011YQ', 'OC0011']);
+});
+
+test('a PBID lookup asks each parcel by its last-mile number first too', async () => {
+  const env = await setup();
+  env.CUSTOMS.raw.prepare('INSERT INTO track_orders (pbid, names, status, ship_date, tracks) VALUES (?, ?, ?, ?, ?)')
+    .run('PBID0009', names('sam'), 'shipped', '2026-12-05', JSON.stringify([{ n: 'SC0009', d: '2026-12-05', a: 'ZS0009' }]));
+  stubForwarder({ ZS0009: TRACK_A });
+  const p = (await (await ask(env, 'PBID0009', 'Sam')).json()).orders[0].parcels[0];
+  assert.equal(p.tracking_number, 'SC0009');
+  assert.equal(p.events.length, 2);
+  assert.deepEqual(calls.map((c) => c.number), ['ZS0009']);
+});
+
+test('a 4PX parcel ignores the last-mile column and is never asked of the forwarder', async () => {
+  const env = await setup();
+  env.CUSTOMS.raw.prepare('INSERT INTO track_numbers (num, shown, n, d, c, a) VALUES (?, ?, ?, ?, ?, ?)')
+    .run('4PX0009CN', '4PX0009CN', '4PX0009CN', '2026-12-08', '4px', 'LM0009');
+  stubForwarder({ LM0009: TRACK_A });
+  const p = (await (await ask(env, '4PX0009CN')).json()).orders[0].parcels[0];
+  assert.equal(p.unavailable, true);   // no 4PX credentials in this env
+  assert.deepEqual(calls.map((c) => c.number), []);
+});
+
+// Online store (Shopify) orders: "#1025" plus a name, stored under "#1025".
+test('an online store order number with # and a name returns that order', async () => {
+  const env = await setup();
+  env.CUSTOMS.raw.prepare('INSERT INTO track_orders (pbid, names, status, ship_date, tracks) VALUES (?, ?, ?, ?, ?)')
+    .run('#1025', names('jamie', 'lee', 'jamielee'), 'shipped', '2026-12-08',
+      JSON.stringify([{ n: 'OC0025', d: '2026-12-08', a: 'WNB0025YQ' }]));
+  stubForwarder({ WNB0025YQ: TRACK_A });
+  for (const q of ['#1025', ' # 1025 ', '#01025']) {
+    for (const name of ['Jamie', 'lee', 'Jamie Lee']) {
+      const res = await ask(env, q, name);
+      assert.equal(res.status, 200, q + ' / ' + name);
+      const o = (await res.json()).orders[0];
+      assert.equal(o.order, '#1025');
+      assert.equal(o.pledgebox_id, '');
+      assert.equal(o.parcels[0].tracking_number, 'OC0025');
+      assert.equal(o.parcels[0].events.length, 2);
+    }
+  }
+  // A wrong name or an unknown number: the same 404, nothing asked of the forwarder.
+  calls.length = 0;
+  const want = await (await ask(env, '#9999', 'Jamie')).json();
+  const wrong = await ask(env, '#1025', 'Sam');
+  assert.equal(wrong.status, 404);
+  assert.deepEqual(await wrong.json(), want);
+  assert.equal(calls.length, 0);
+  // No name: asked for one.
+  const noName = await ask(env, '#1025');
+  assert.equal(noName.status, 400);
+  assert.equal((await noName.json()).need, 'name');
+});
+
+test('an online store order that has not shipped shows its status', async () => {
+  const env = await setup();
+  env.CUSTOMS.raw.prepare('INSERT INTO track_orders (pbid, names, status, ship_date, tracks) VALUES (?, ?, ?, ?, ?)')
+    .run('#2001', names('kim'), 'packed', '', '[]');
+  stubForwarder({});
+  const o = (await (await ask(env, '#2001', 'Kim')).json()).orders[0];
+  assert.deepEqual([o.order, o.status, o.parcels.length], ['#2001', 'packed', 0]);
+  assert.equal(calls.length, 0);
+});
+
+test('digits alone get a hint to put # in front; an unknown tracking number mentions it too', async () => {
+  const env = await setup();
+  stubForwarder({});
+  for (const q of ['1025', '3201', '12']) {
+    const res = await ask(env, q);
+    assert.equal(res.status, 400, q);
+    assert.match((await res.json()).error, /put # in front of it, like #1025/);
+  }
+  const res = await ask(env, 'ZZ99999999');
+  assert.equal(res.status, 404);
+  assert.match((await res.json()).error, /put # in front of it/);
+  assert.equal(calls.length, 1);   // asked of the forwarder once; the digit-only inputs never are
+});
+
+// ---- our reference at the forwarder (r) ----
+
+// The forwarder swapped WNBAA0001YQ for a USPS number and knows neither the
+// old number nor its own OC number any more; only the reference answers.
+async function setupRef() {
+  const env = await setup();
+  env.CUSTOMS.raw.prepare('INSERT INTO track_numbers (num, shown, n, d, a, r) VALUES (?, ?, ?, ?, ?, ?)')
+    .run('WNBAA0001YQ', 'WNBAA0001YQ', 'OC0009', '2026-12-11', 'WNBAA0001YQ', 'HZWB-SHOPIFY1211');
+  env.CUSTOMS.raw.prepare('INSERT INTO track_orders (pbid, names, status, ship_date, tracks) VALUES (?, ?, ?, ?, ?)')
+    .run('#1211', names('sam', 'lee', 'samlee'), 'shipped', '2026-12-11',
+      JSON.stringify([{ n: 'OC0009', d: '2026-12-11', a: 'WNBAA0001YQ', r: 'HZWB-SHOPIFY1211' }]));
+  return env;
+}
+const SWAPPED = { ...TRACK_A, shipper_hawbcode: 'HZWB-SHOPIFY1211', server_hawbcode: '9219790427700400085882' };
+
+test('a last-mile number the forwarder has replaced is found by reference and shows the new number', async () => {
+  const env = await setupRef();
+  stubForwarder({ 'HZWB-SHOPIFY1211': SWAPPED });
+  const body = await (await ask(env, 'WNBAA0001YQ')).json();
+  const p = body.orders[0].parcels[0];
+  assert.equal(p.tracking_number, 'WNBAA0001YQ');
+  assert.equal(p.last_mile_number, '9219790427700400085882');
+  assert.equal(p.events.length, 2);
+  assert.ok(!p.unavailable);
+  assert.deepEqual(calls.map((c) => c.number), ['WNBAA0001YQ', 'HZWB-SHOPIFY1211']);
+  // The reference names the order: a number lookup must not give it away.
+  assert.ok(!JSON.stringify(body).includes('SHOPIFY'));
+
+  const order = await (await ask(env, '#1211', 'Sam')).json();
+  assert.equal(order.orders[0].parcels[0].last_mile_number, '9219790427700400085882');
+});
+
+test('the reference is not asked while the last-mile number still answers', async () => {
+  const env = await setupRef();
+  stubForwarder({ WNBAA0001YQ: TRACK_A, 'HZWB-SHOPIFY1211': SWAPPED });
+  await ask(env, 'WNBAA0001YQ');
+  assert.deepEqual(calls.map((c) => c.number), ['WNBAA0001YQ']);
+});
+
+test('an answer for another reference is dropped, and the forwarder number is tried', async () => {
+  const env = await setupRef();
+  stubForwarder({ 'HZWB-SHOPIFY1211': { ...SWAPPED, shipper_hawbcode: 'HZWB-SHOPIFY1211AS' } });
+  const p = (await (await ask(env, 'WNBAA0001YQ')).json()).orders[0].parcels[0];
+  assert.equal(p.unavailable, true);
+  assert.deepEqual(calls.map((c) => c.number), ['WNBAA0001YQ', 'HZWB-SHOPIFY1211', 'OC0009']);
 });

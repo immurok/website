@@ -1,10 +1,13 @@
-// Parcel tracking lookup for backers (/track/).
+// Parcel tracking lookup for backers and online store customers (/track/).
 //
 // POST /api/track   body: JSON { q, name? }
 //   q = a tracking number ("LP001234567CN")            -> that one parcel
 //   q = a PledgeBox ID ("PBID…") + name                -> every parcel of the order
+//   q = an online store order number ("#1025") + name  -> every parcel of the order
 //       name = first name, last name or full name on the order
-//   -> 200 { ok: true, orders: [{ pledgebox_id, status, ship_date, parcels: [...] }] }
+//   q = digits alone ("1025")                          -> 400 asking for the #
+//   -> 200 { ok: true, orders: [{ pledgebox_id, order, status, ship_date, parcels: [...] }] }
+//        order: "#1025" or the PledgeBox ID for an order lookup, '' otherwise
 //        parcel: { tracking_number, ship_date, status, status_text, country,
 //                  last_mile_number,
 //                  events: [{ time, location, text }], unavailable? }
@@ -25,8 +28,22 @@
 //                       name parts that unlock it (no plain names)
 //        track_numbers  every number a backer may hold (forwarder number,
 //                       last-mile number, replaced numbers) -> the forwarder
-//                       number to ask about. Only numbers in this table are
-//                       looked up, so the page is not an open proxy.
+//                       number to ask about (n) and the parcel's last-mile
+//                       number (a). A number that is not in this table is
+//                       still looked up: it is sent to the carrier as typed
+//                       (4PX when it starts with 4PX, otherwise the
+//                       forwarder). Until 2026-12-11 the table was an
+//                       allowlist and such a number got a 404 unasked; the
+//                       per-IP rate limit is what bounds the open lookup.
+//      The forwarder's gettrack stopped knowing its own OC/SC numbers for
+//      orders created from 2026-11-23 on, while the last-mile number still
+//      answers; a few last-mile numbers were changed outside the forwarder
+//      and only the OC number answers. So a forwarder parcel is asked by its
+//      last-mile number first and by n when that comes back empty.
+//      The forwarder also swaps last-mile numbers on its own side and often
+//      forgets the first one (WNBAA… -> a USPS number), so neither answers.
+//      Its customer reference (r) survives the swap: it is asked second, and
+//      the answer carries the new last-mile number.
 //   2. The carrier's API returns the events for one tracking number. Most
 //      parcels went through the forwarder (rtb56 TOMS, method gettrack; plain
 //      HTTP). Parcels fulfilled from the 4PX warehouse are marked c = '4px'
@@ -69,7 +86,7 @@ const RATE_LIMIT = 20;      // lookups per IP per 10 minutes
 const RATE_WINDOW = 600000; // ms
 const CACHE_TTL = 1800;     // seconds a forwarder answer is reused
 const UPSTREAM_TIMEOUT = 8000;
-const MAX_PARCELS = 8;      // forwarder calls per lookup
+const MAX_PARCELS = 8;      // parcels per lookup (up to two forwarder calls each)
 
 const MAX_NAME = 100;
 
@@ -88,11 +105,17 @@ export const SCHEMA = [
   n          TEXT NOT NULL DEFAULT '',
   d          TEXT NOT NULL DEFAULT '',
   synced_at  TEXT NOT NULL DEFAULT '',
-  c          TEXT NOT NULL DEFAULT ''
+  c          TEXT NOT NULL DEFAULT '',
+  a          TEXT NOT NULL DEFAULT '',
+  r          TEXT NOT NULL DEFAULT ''
 )`,
-  // c = carrier to ask about n: '' the forwarder, '4px' the 4PX warehouse. A
-  // table created before the column existed gets it from the sync script;
-  // until then every number is treated as the forwarder's.
+  // c = carrier to ask about n: '' the forwarder, '4px' the 4PX warehouse.
+  // a = the parcel's last-mile number, asked of the forwarder before n; empty
+  // for 4PX parcels and for parcels without one.
+  // r = our reference for the parcel at the forwarder, asked between a and n;
+  // empty when it does not single out one parcel. It names the order, so it
+  // is never part of an answer. A table created before a column existed gets
+  // it from the sync script; until then that number is simply not asked.
   // One row per client: k = hashed IP, win = the 10-minute window the count
   // belongs to. A row from an older window is reset in place.
   `CREATE TABLE IF NOT EXISTS track_rl (
@@ -108,10 +131,21 @@ export const SCHEMA = [
 // unknown code gets no label and the page shows the latest event alone.
 const STATUS_EN = { ND: 'In transit', NT: 'In transit', CC: 'Delivered' };
 
-const NO_NUMBER = 'We could not find that tracking number. Check it, or look up with your PledgeBox ID and your name instead.';
-const NO_ORDER = 'We could not find an order with that PledgeBox ID and name. Use the name on your shipping address.';
-const BAD_INPUT = 'Enter your tracking number, or your PledgeBox ID (it starts with PBID).';
-const NEED_NAME = 'Enter your first name, last name or full name to look up a PledgeBox ID.';
+const ADD_HASH = 'If this is your order number from our online store, put # in front of it, like #1025.';
+const NO_NUMBER = 'We could not find that tracking number. Check it, or look up with your order number or PledgeBox ID and your name instead. ' + ADD_HASH;
+const NO_ORDER = 'We could not find an order with that number and name. Use the name on your shipping address.';
+const BAD_INPUT = 'Enter your tracking number, your order number (like #1025) or your PledgeBox ID (it starts with PBID).';
+const NEED_NAME = 'Enter your first name, last name or full name to look up an order.';
+
+// Online store (Shopify) orders are looked up as "#1025" plus a name. The
+// sync script stores them in track_orders under that same key ("#1025"),
+// which can never collide with a PledgeBox ID. Without the # a short run of
+// digits is far more likely an order number than a tracking number, so it
+// gets a hint instead of a lookup.
+export function shopOrderKey(q) {
+  const m = /^#\s*0*(\d{3,7})$/.exec(String(q || '').trim());
+  return m ? '#' + m[1] : '';
+}
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -285,18 +319,20 @@ async function fetch4px(env, number) {
 
 // One tracking number -> shaped parcel, or null when the carrier has nothing
 // or cannot be reached. Good answers are cached; failures are not.
-async function fetchTrack(env, number, carrier) {
+// With isRef, number is our own reference and the answer must be for exactly
+// that reference.
+async function fetchTrack(env, number, carrier, isRef = false) {
   const cache = edgeCache();
   // Never served to a browser: .invalid cannot be requested from outside.
   // v3: answers cached in an older shape are not reused.
-  const cacheKey = 'https://track-cache.invalid/v3/' + (carrier ? carrier + '/' : '') + encodeURIComponent(number);
+  const cacheKey = 'https://track-cache.invalid/v3/' + (isRef ? 'ref/' : carrier ? carrier + '/' : '') + encodeURIComponent(number);
   if (cache) {
     try {
       const hit = await cache.match(cacheKey);
       if (hit) return await hit.json();
     } catch { /* refetch */ }
   }
-  const parcel = carrier === '4px' ? await fetch4px(env, number) : await fetchForwarder(env, number);
+  const parcel = carrier === '4px' ? await fetch4px(env, number) : await fetchForwarder(env, number, isRef);
   if (parcel && cache) {
     try {
       await cache.put(cacheKey, new Response(JSON.stringify(parcel), {
@@ -308,7 +344,7 @@ async function fetchTrack(env, number, carrier) {
 }
 
 // Asks the forwarder about one number. Returns the shaped parcel, or null.
-async function fetchForwarder(env, number) {
+async function fetchForwarder(env, number, isRef) {
   let body;
   try {
     const res = await fetch(env.JHY_API_URL || API_URL, {
@@ -330,6 +366,10 @@ async function fetchForwarder(env, number) {
   }
   const d = body && Number(body.success) === 1 && Array.isArray(body.data) ? body.data[0] : null;
   if (!d) { console.log(`track: no data for ${number}: ${body && (body.enmessage || body.cnmessage)}`); return null; }
+  if (isRef && String(d.shipper_hawbcode || '').trim().toUpperCase() !== number.toUpperCase()) {
+    console.log(`track: asked for ${number}, got ${d.shipper_hawbcode}`);
+    return null;
+  }
   return shapeParcel(d);
 }
 
@@ -368,9 +408,15 @@ function parseTracks(s) {
   return parseList(s).filter((t) => t && typeof t.n === 'string' && t.n);
 }
 
-async function parcel(env, shown, n, d, carrier) {
+// A forwarder parcel is asked by its last-mile number (alt) first, then by
+// our reference (ref), then by the forwarder number n; see the note at the top.
+async function parcel(env, shown, n, d, carrier, alt, ref) {
   const base = { tracking_number: shown, ship_date: d || '' };
-  const p = await fetchTrack(env, n, carrier === '4px' ? '4px' : '');
+  const fpx = carrier === '4px';
+  let p = null;
+  if (!fpx && alt && alt !== n) p = await fetchTrack(env, alt, '');
+  if (!p && !fpx && ref) p = await fetchTrack(env, ref, '', true);
+  if (!p) p = await fetchTrack(env, n, fpx ? '4px' : '');
   return p ? { ...base, ...p } : { ...base, unavailable: true, status: '', status_text: '', country: '', last_mile_number: '', events: [] };
 }
 
@@ -389,15 +435,18 @@ export async function onRequestPost({ request, env }) {
   const name = input && typeof input.name === 'string' ? input.name.trim() : '';
   if (!q) return json({ ok: false, error: BAD_INPUT }, 400);
 
-  const pbid = rules.normalizePledgeboxId(q);
-  const byOrder = rules.validPledgeboxId(pbid);
+  const shop = shopOrderKey(q);
+  const pbid = shop || rules.normalizePledgeboxId(q);
+  const byOrder = Boolean(shop) || rules.validPledgeboxId(pbid);
   const num = normalizeNumber(q);
   if (byOrder) {
     if (!name) return json({ ok: false, error: NEED_NAME, need: 'name' }, 400);
     if (name.length > MAX_NAME) return json({ ok: false, error: NO_ORDER }, 404);
     if (!env.TRACK_EMAIL_KEY) {
-      return json({ ok: false, error: 'PledgeBox ID lookup is not available right now. Use your tracking number instead.' }, 503);
+      return json({ ok: false, error: 'Order lookup is not available right now. Use your tracking number instead.' }, 503);
     }
+  } else if (/^#?\d{1,5}$/.test(num)) {
+    return json({ ok: false, error: ADD_HASH }, 400);
   } else if (!/^[A-Z0-9]{6,40}$/.test(num) || /^PBID/.test(num)) {
     return json({ ok: false, error: BAD_INPUT }, 400);
   }
@@ -410,9 +459,15 @@ export async function onRequestPost({ request, env }) {
 
   if (!byOrder) {
     const hit = ((await env.CUSTOMS.prepare('SELECT * FROM track_numbers WHERE num = ?').bind(num).all()).results || [])[0];
-    if (!hit) return json({ ok: false, error: NO_NUMBER }, 404);
-    const p = await parcel(env, hit.shown || num, hit.n, hit.d, hit.c);
-    return json({ ok: true, orders: [{ pledgebox_id: '', status: 'shipped', ship_date: hit.d || '', parcels: [p] }] });
+    if (!hit) {
+      // Not one we synced: ask the carrier directly. Nothing found is a 404.
+      const direct = await fetchTrack(env, num, /^4PX/.test(num) ? '4px' : '');
+      if (!direct) return json({ ok: false, error: NO_NUMBER }, 404);
+      const p = { tracking_number: num, ship_date: '', ...direct };
+      return json({ ok: true, orders: [{ pledgebox_id: '', order: '', status: 'shipped', ship_date: '', parcels: [p] }] });
+    }
+    const p = await parcel(env, hit.shown || num, hit.n, hit.d, hit.c, hit.a, hit.r);
+    return json({ ok: true, orders: [{ pledgebox_id: '', order: '', status: 'shipped', ship_date: hit.d || '', parcels: [p] }] });
   }
 
   const row = ((await env.CUSTOMS.prepare('SELECT pbid, names, status, ship_date, tracks FROM track_orders WHERE pbid = ?')
@@ -423,6 +478,8 @@ export async function onRequestPost({ request, env }) {
   if (!row || !allowed) return json({ ok: false, error: NO_ORDER }, 404);
 
   const tracks = parseTracks(row.tracks).slice(0, MAX_PARCELS);
-  const parcels = await Promise.all(tracks.map((t) => parcel(env, t.n, t.n, t.d, t.c)));
-  return json({ ok: true, orders: [{ pledgebox_id: row.pbid, status: row.status, ship_date: row.ship_date, parcels }] });
+  const parcels = await Promise.all(tracks.map((t) => parcel(env, t.n, t.n, t.d, t.c, t.a, t.r)));
+  // order: what the page shows as the heading (#1025 or the PledgeBox ID).
+  return json({ ok: true, orders: [{ pledgebox_id: shop ? '' : row.pbid, order: row.pbid, status: row.status,
+    ship_date: row.ship_date, parcels }] });
 }

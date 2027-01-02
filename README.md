@@ -340,8 +340,10 @@ Two D1 tables back it:
 
 - `track_numbers`: every number a backer may hold (forwarder number,
   last-mile number, numbers that were later replaced) mapped to the forwarder
-  number to ask about. A number that is not in this table is never sent to
-  the forwarder.
+  number to ask about. A number that is not in this table is sent to the
+  carrier as typed (4PX when it starts with `4PX`, otherwise the forwarder);
+  until 2026-12-11 the table was an allowlist and such a number got a 404.
+  The per-IP rate limit (20 lookups per 10 minutes) is the only bound.
 - `track_orders`: order to its live tracking numbers, plus the HMACs of the
   name parts that unlock it. Names are stored as HMAC-SHA256 only. A PledgeBox
   ID alone returns nothing; unknown ID and wrong name get the same 404.

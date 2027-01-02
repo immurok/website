@@ -93,7 +93,7 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.06));
 // assembly was exploded, since the plane stays put while parts move.)
 
 // ---------------------------- materials ----------------------------
-// Two color variants of the anodized aluminum housing
+// Color variants of the anodized aluminum housing (keys = swatch data-3d on the product page)
 const aluminumMats = {
   silver: new THREE.MeshPhysicalMaterial({
     color: 0xc2c5c9,            // satin silver, matched to the product photos (was near-white 0xe2e3e6)
@@ -110,6 +110,24 @@ const aluminumMats = {
     envMapIntensity: 1.35,
     clearcoat: 0.04,
     clearcoatRoughness: 0.55,
+  }),
+  // Starlight: neutral titanium gray, matched to the product photos (img/colors/starlight-*)
+  starlight: new THREE.MeshPhysicalMaterial({
+    color: 0x85868c,
+    metalness: 1.0,
+    roughness: 0.4,
+    envMapIntensity: 1.3,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.55,
+  }),
+  // Sky Blue: pale anodized blue, matched to the product photos (img/colors/sky-blue-*)
+  'sky-blue': new THREE.MeshPhysicalMaterial({
+    color: 0xb6d2e4,
+    metalness: 1.0,
+    roughness: 0.36,
+    envMapIntensity: 1.25,
+    clearcoat: 0.05,
+    clearcoatRoughness: 0.5,
   }),
 };
 
@@ -1216,24 +1234,23 @@ viewsBar.addEventListener('click', (e) => {
   window.__setCamera(preset);
 });
 
-for (const sw of document.querySelectorAll('.variants .swatch')) {
-  sw.addEventListener('click', () => {
-    document.querySelectorAll('.variants .swatch').forEach(s => s.classList.remove('active'));
-    sw.classList.add('active');
-    currentVariant = sw.dataset.variant;
-    // Hot-swap by reassigning the shared aluminum material reference everywhere it's used
-    for (const p of topParts) {
-      const cat = p.userData.cat;
-      if (cat === 'shell-alu') {
-        p.traverse(o => { if (o.isMesh) o.material = aluminumMats[currentVariant]; });
-      }
+// Hot-swap the housing color by reassigning the shared aluminum material
+// everywhere it's used. Does not depend on a matching .swatch in index.html.
+function applyVariant(v) {
+  if (!aluminumMats[v]) return;
+  currentVariant = v;
+  document.querySelectorAll('.variants .swatch').forEach(s => s.classList.toggle('active', s.dataset.variant === v));
+  for (const p of topParts) {
+    if (p.userData.cat === 'shell-alu') {
+      p.traverse(o => { if (o.isMesh) o.material = aluminumMats[currentVariant]; });
     }
-  });
+  }
+  needsRender = true;   // the loop only redraws on demand
 }
-window.__setVariant = (v) => {
-  const sw = document.querySelector(`.variants .swatch[data-variant="${v}"]`);
-  if (sw) sw.click();
-};
+for (const sw of document.querySelectorAll('.variants .swatch')) {
+  sw.addEventListener('click', () => applyVariant(sw.dataset.variant));
+}
+window.__setVariant = applyVariant;
 
 // ---------------------------- render loop ----------------------------
 function resize() {

@@ -920,3 +920,96 @@ function setupSpecs3DVisibility() {
   const onscreen = rect.bottom > 0 && rect.top < window.innerHeight;
   iframe.addEventListener('load', () => post(onscreen), { once: true });
 }
+
+// ── Shipping status notice ──
+// Yellow notice at the very top of every page that loads main.js. It sits in
+// normal flow above the fixed nav (the nav follows it via --notice-offset and
+// settles at the top once the notice has scrolled away). Closing it only lasts
+// for the current tab session (sessionStorage): it is back on the next visit.
+// To change the message edit SHIP_NOTICE; to retire it set SHIP_NOTICE_ON = false.
+const SHIP_NOTICE_ON = false;
+const SHIP_NOTICE_KEY = 'immurok-ship-notice-closed';
+const SHIP_NOTICE_EMAIL = 'support@immurok.com';
+// {email} is replaced with a mailto link.
+const SHIP_NOTICE = {
+  en: ['Shipping update', 'Close',
+    'All Kickstarter orders have shipped, except those with a tax ID or address issue or an unfinished survey. Website orders up to #1745 have shipped; orders before #2730 are expected to ship by December 20, and all website orders placed before December by December 30. We apologize for the delay caused by production setbacks. You can get a full refund at any time before your order ships: {email}'],
+  'zh-hans': ['发货进度', '关闭',
+    'Kickstarter 订单已全部发货（税号或地址有问题、未完成 survey 的订单除外）。官网订单已发到 #1745，预计 12 月 20 日前发出 #2730 之前的订单，12 月 30 日前发出 12 月之前下单的全部官网订单。因生产延误造成发货延迟，敬请谅解。发货前随时可以全额退款，请联系 {email}'],
+  'zh-hant': ['出貨進度', '關閉',
+    'Kickstarter 訂單已全部出貨（稅號或地址有問題、未完成 survey 的訂單除外）。官網訂單已出貨至 #1745，預計 12 月 20 日前寄出 #2730 之前的訂單，12 月 30 日前寄出 12 月之前下單的全部官網訂單。因生產延誤造成出貨延遲，敬請見諒。出貨前隨時可以全額退款，請聯絡 {email}'],
+  ja: ['発送状況', '閉じる',
+    'Kickstarter のご注文は、納税者番号や住所に不備があるもの、サーベイ未回答のものを除き、すべて発送済みです。公式サイトのご注文は #1745 まで発送済みで、#2730 より前のご注文は 12 月 20 日までに、11 月までにいただいた公式サイトのご注文はすべて 12 月 30 日までに発送する予定です。生産の遅れにより発送が遅れており、申し訳ございません。発送前であればいつでも全額返金いたします。お問い合わせ: {email}'],
+  ko: ['배송 현황', '닫기',
+    'Kickstarter 주문은 세금 식별번호나 주소에 문제가 있거나 설문을 완료하지 않은 주문을 제외하고 모두 발송되었습니다. 공식 사이트 주문은 #1745까지 발송되었으며, #2730 이전 주문은 12월 20일까지, 12월 이전에 접수된 공식 사이트 주문은 모두 12월 30일까지 발송할 예정입니다. 생산 지연으로 배송이 늦어진 점 양해 부탁드립니다. 발송 전에는 언제든지 전액 환불받으실 수 있습니다. 문의: {email}'],
+  de: ['Versandstatus', 'Schließen',
+    'Alle Kickstarter-Bestellungen wurden versandt, außer bei Problemen mit Steuernummer oder Adresse oder bei nicht ausgefüllter Umfrage. Website-Bestellungen bis #1745 sind verschickt; Bestellungen vor #2730 gehen voraussichtlich bis zum 20. Dezember raus, alle vor Dezember aufgegebenen Website-Bestellungen bis zum 30. Dezember. Wir bitten um Entschuldigung für die Verzögerung durch Produktionsprobleme. Bis zum Versand ist jederzeit eine volle Rückerstattung möglich: {email}'],
+  es: ['Estado de los envíos', 'Cerrar',
+    'Todos los pedidos de Kickstarter ya se han enviado, salvo los que tienen problemas con el número fiscal o la dirección o la encuesta sin completar. Los pedidos de la web hasta el #1745 ya han salido; los anteriores al #2730 se enviarán previsiblemente antes del 20 de diciembre, y todos los pedidos de la web realizados antes de diciembre, antes del 30 de diciembre. Lamentamos el retraso causado por la producción. Puedes pedir el reembolso íntegro en cualquier momento antes del envío: {email}'],
+  id: ['Info pengiriman', 'Tutup',
+    'Semua pesanan Kickstarter sudah dikirim, kecuali yang bermasalah pada nomor pajak atau alamat, atau yang surveinya belum diisi. Pesanan situs web hingga #1745 sudah dikirim; pesanan sebelum #2730 diperkirakan dikirim paling lambat 20 Desember, dan semua pesanan situs web yang dibuat sebelum Desember paling lambat 30 Desember. Mohon maaf atas keterlambatan akibat kendala produksi. Pengembalian dana penuh bisa diminta kapan saja sebelum pesanan dikirim: {email}'],
+  nl: ['Verzendstatus', 'Sluiten',
+    'Alle Kickstarter-bestellingen zijn verzonden, behalve bij problemen met het belastingnummer of adres of een niet-ingevulde survey. Websitebestellingen tot en met #1745 zijn verzonden; bestellingen vóór #2730 gaan naar verwachting uiterlijk 20 december de deur uit, en alle websitebestellingen van vóór december uiterlijk 30 december. Onze excuses voor de vertraging door productieproblemen. Tot het moment van verzending kun je altijd het volledige bedrag terugkrijgen: {email}'],
+  pl: ['Status wysyłki', 'Zamknij',
+    'Wszystkie zamówienia z Kickstartera zostały wysłane, z wyjątkiem tych z problemem dotyczącym numeru podatkowego lub adresu albo z niewypełnioną ankietą. Zamówienia ze strony do numeru #1745 są już wysłane; zamówienia przed #2730 planujemy wysłać do 20 grudnia, a wszystkie zamówienia ze strony złożone przed grudniem do 30 grudnia. Przepraszamy za opóźnienie spowodowane problemami w produkcji. Do chwili wysyłki w każdej chwili możesz otrzymać pełny zwrot pieniędzy: {email}'],
+  pt: ['Estado dos envios', 'Fechar',
+    'Todos os pedidos do Kickstarter já foram enviados, exceto os que têm problemas com o número fiscal ou o endereço ou a pesquisa não preenchida. Os pedidos do site até o #1745 já saíram; os anteriores ao #2730 devem ser enviados até 20 de dezembro, e todos os pedidos do site feitos antes de dezembro até 30 de dezembro. Pedimos desculpas pelo atraso causado pela produção. O reembolso total pode ser solicitado a qualquer momento antes do envio: {email}'],
+  ru: ['Статус отправки', 'Закрыть',
+    'Все заказы с Kickstarter отправлены, кроме заказов с проблемами в налоговом номере или адресе и с незаполненным опросом. Заказы с сайта до #1745 включительно уже отправлены; заказы до #2730 планируем отправить до 20 декабря, а все заказы с сайта, оформленные до декабря, до 30 декабря. Приносим извинения за задержку из-за производства. До отправки заказа в любой момент можно получить полный возврат средств: {email}'],
+};
+
+function setupShipNotice() {
+  if (!SHIP_NOTICE_ON || document.getElementById('ship-notice')) return;
+  try { if (sessionStorage.getItem(SHIP_NOTICE_KEY)) return; } catch (e) { /* private mode */ }
+
+  const lang = (document.documentElement.lang || 'en').toLowerCase();
+  const [title, closeLabel, text] =
+    SHIP_NOTICE[lang] || SHIP_NOTICE[lang.split('-')[0]] || SHIP_NOTICE.en;
+
+  const bar = document.createElement('div');
+  bar.id = 'ship-notice';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', title);
+  bar.innerHTML =
+    '<div class="ship-notice-inner">' +
+      '<svg class="ship-notice-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' +
+        '<path d="M12 2.6 1.4 21h21.2L12 2.6z" fill="#f5b700" stroke="#b98900" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M12 9.2v5.6" stroke="#1f1a00" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="12" cy="17.6" r="1.2" fill="#1f1a00"/>' +
+      '</svg>' +
+      '<p class="ship-notice-text"><strong></strong> <span></span></p>' +
+      '<button type="button" class="ship-notice-close"><span aria-hidden="true">&times;</span></button>' +
+    '</div>';
+  bar.querySelector('strong').textContent = title;
+  const span = bar.querySelector('.ship-notice-text span');
+  const parts = text.split('{email}');
+  span.append(parts[0]);
+  const mail = document.createElement('a');
+  mail.href = 'mailto:' + SHIP_NOTICE_EMAIL;
+  mail.textContent = SHIP_NOTICE_EMAIL;
+  span.append(mail, parts[1] || '');
+  const closeBtn = bar.querySelector('.ship-notice-close');
+  closeBtn.setAttribute('aria-label', closeLabel);
+  closeBtn.title = closeLabel;
+
+  // The nav is position: fixed at top 0; keep it just below whatever part of
+  // the notice is still on screen.
+  const root = document.documentElement;
+  const sync = () => {
+    const visible = bar.isConnected ? Math.max(0, bar.offsetHeight - window.scrollY) : 0;
+    root.style.setProperty('--notice-offset', visible + 'px');
+  };
+  closeBtn.addEventListener('click', () => {
+    try { sessionStorage.setItem(SHIP_NOTICE_KEY, '1'); } catch (e) { /* ignore */ }
+    bar.remove();
+    sync();
+    window.removeEventListener('scroll', sync);
+    window.removeEventListener('resize', sync);
+  });
+
+  document.body.insertBefore(bar, document.body.firstChild);
+  sync();
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+}
+setupShipNotice();

@@ -130,7 +130,7 @@ img {
 /* ── Navigation ── */
 .nav {
   position: fixed;
-  top: 0;
+  top: var(--notice-offset, 0px);
   left: 0;
   right: 0;
   z-index: 100;
@@ -1626,6 +1626,9 @@ img.nav-logo-mark { display: none; }
   transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
 }
 .product-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.product-thumb[hidden] { display: none; }
+.product-thumbs { flex-wrap: wrap; }
+.order-item-img { object-fit: cover; }
 .product-thumb:hover { transform: translateY(-2px); }
 .product-thumb.is-active { border-color: var(--text); }
 .product-thumb:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -1779,7 +1782,7 @@ img.nav-logo-mark { display: none; }
 .product-color-name { color: var(--text); font-weight: 500; }
 .product-swatch {
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 12px 6px 6px; margin-right: 8px;
+  padding: 6px 12px 6px 6px; margin: 0 8px 8px 0;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border);
   background: var(--bg-card);
@@ -3233,6 +3236,8 @@ body.order-open { overflow: hidden; }
 }
 .dl-menu-copy:hover code { background: var(--bg-card); }
 .download-card-releases:not(.download-card-releases--static):hover { color: var(--text-secondary); }
+.download-card-releases--static a { color: inherit; transition: color 0.2s var(--ease); }
+.download-card-releases--static a:hover { color: var(--text-secondary); }
 
 .download-footnote {
   text-align: center;
@@ -3416,3 +3421,143 @@ body.order-open { overflow: hidden; }
   .prose { font-size: 16.5px; }
   .prose table { display: block; overflow-x: auto; }
 }
+
+/* ── /windows/check/ step-by-step check (js/windows-check.js) ── */
+.wc-wizard { max-width: 760px; margin: 0 auto; }
+.wc-progress { margin: 0 0 12px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+.wc-step { padding: 36px 40px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+/* Without JS every step stays visible as a stack; with JS one at a time. */
+.wc-wizard:not(.is-ready) .wc-step + .wc-step { margin-top: 16px; }
+.wc-step[hidden] { display: none; }
+.wc-step > h2 { margin: 0 0 12px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); outline: none; }
+.wc-step > p { margin: 0 0 16px; font-size: 16.5px; line-height: 1.6; color: var(--text-secondary); }
+.wc-step.prose { max-width: none; }
+.wc-step.prose .btn { text-decoration: none; }
+.wc-end--ok { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.wc-end--no { background: #fff8f6; border-color: #f5c6bd; }
+.wc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.wc-actions .btn { min-width: 120px; justify-content: center; }
+.wc-actions--stack { flex-direction: column; }
+.wc-actions--stack .btn { width: 100%; justify-content: flex-start; text-align: left; border-radius: var(--radius-sm); padding: 16px 20px; font-size: 16px; font-weight: 500; }
+.wc-actions--stack .btn:hover { border-color: var(--green); background: var(--green-soft); }
+.wc-nav { display: flex; justify-content: space-between; margin-top: 14px; padding: 0 4px; }
+.wc-nav[hidden], .wc-link[hidden] { display: none; }
+.wc-link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+.wc-link:hover { color: var(--text); }
+.wc-link[data-restart] { margin-left: auto; }
+.wc-hint { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-muted); }
+.wc-hint code, .wc-hint kbd { font-family: var(--font-mono); font-size: 12.5px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-alt); }
+.wc-hint a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.hero-promise a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.hero-promise a:hover { color: var(--text-secondary); }
+.wc-cmd { margin: 1.2em 0; border-radius: 12px; overflow: hidden; background: #0f140e; }
+.wc-cmd-bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 8px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: #9aa39a; }
+.wc-cmd pre { margin: 0; border-radius: 0; font-size: 12px; white-space: pre; overflow-x: auto; }
+.wc-cmd-copy { font: 500 13px/1 var(--font-body); padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #e6e8e2; cursor: pointer; transition: background .15s, border-color .15s; }
+.wc-cmd-copy:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.4); color: #fff; }
+.wc-cmd-copy[hidden] { display: none; }
+.wc-table td { vertical-align: top; }
+.wc-table td:first-child { white-space: nowrap; }
+.wc-noscript { max-width: 760px; margin: 32px auto 0; color: var(--text-secondary); }
+.wc-more { margin-top: 72px; }
+.wc-more-link { text-align: center; color: var(--text-muted); font-size: 14px; margin-top: 32px; }
+@media (max-width: 720px) {
+  .wc-step { padding: 24px 20px; }
+  .wc-table td:first-child { white-space: normal; }
+}
+
+/* ═════════════════════════ SHIPPING STATUS NOTICE ═════════════════════════ */
+/* Injected by setupShipNotice() in js/main.js as the first child of <body>.
+   In normal flow, so it pushes the page down; the fixed nav follows it through
+   --notice-offset (see .nav). */
+#ship-notice {
+  position: relative;
+  z-index: 101;
+  background: #fff4c2;
+  border-bottom: 1px solid #ecd27a;
+  color: #2b2400;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ship-notice-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ship-notice-icon { flex-shrink: 0; margin-top: 1px; }
+.ship-notice-text { margin: 0; flex: 1; min-width: 0; }
+.ship-notice-text strong { font-weight: 600; }
+.ship-notice-text a { color: inherit; text-decoration: underline; white-space: nowrap; }
+.ship-notice-close {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -3px -6px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ship-notice-close:hover { background: rgba(43, 36, 0, 0.1); }
+@media (max-width: 640px) {
+  #ship-notice { font-size: 13px; }
+  .ship-notice-inner { padding: 9px 14px; gap: 10px; }
+}
+@media print { #ship-notice { display: none; } }
+
+/* ── Download page: Stable / Beta switch (js/download.js) ── */
+.dl-channel { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 28px; }
+.dl-channel[hidden] { display: none; }
+.dl-channel-switch {
+  display: inline-flex; padding: 4px; gap: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.dl-channel-btn {
+  font: inherit; font-size: 14px; font-weight: 500;
+  padding: 7px 20px;
+  border: 0; border-radius: var(--radius-pill);
+  background: transparent; color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.dl-channel-btn:hover { color: var(--text); }
+.dl-channel-btn.is-active { background: var(--bg-dark); color: #fff; }
+.dl-channel-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.dl-channel-note { margin: 0; font-size: 13px; color: var(--text-muted); text-align: center; max-width: 520px; }
+.download-grid.is-beta .download-card-platform::after {
+  content: 'Beta';
+  margin-left: 8px; padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #fff4c2; color: #6b5200;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.dl-menu-list li[hidden] { display: none; }
+
+/* Beta firmware row under the download cards (Beta channel only) */
+.dl-firmware {
+  max-width: 720px; margin: 28px auto 0; padding: 18px 22px;
+  border: 1px solid #ecd27a; border-radius: var(--radius);
+  background: #fffaf0; text-align: center;
+}
+.dl-firmware[hidden] { display: none; }
+.dl-firmware-title { margin: 0 0 6px; font-weight: 600; font-size: 15px; color: var(--text); }
+.dl-firmware-notes { margin: 0 0 12px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+.dl-firmware-notes a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.dl-firmware-link { font-size: 14px; font-weight: 500; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+.download-card-version {
+  margin: -4px 0 8px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+.download-card-version[hidden] { display: none; }

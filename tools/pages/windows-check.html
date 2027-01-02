@@ -1,0 +1,151 @@
+<!--meta
+{
+  "path": "/windows/check/",
+  "title": "Will immurok Work on My Windows PC? 1-Minute Compatibility Check | immurok",
+  "description": "A few yes/no questions to see if your Windows PC can use the immurok fingerprint key: Windows 10 or 11, Bluetooth, and whether your account can sign in with a password. Plus a PowerShell command that asks Windows directly.",
+  "crumbs": [["Windows", "/windows/"]],
+  "crumb": "Compatibility check",
+  "scripts": ["/js/windows-check.js"]
+}
+-->
+  <section class="page-hero">
+    <p class="page-eyebrow">Windows &middot; 1-minute check</p>
+    <h1>Will immurok work on my PC?</h1>
+    <p class="page-lead">A few yes or no questions. Nothing is installed and nothing leaves your browser.</p>
+  </section>
+
+  <section class="section">
+    <div class="container-sm">
+      <div class="wc-wizard" id="wc-wizard">
+        <p class="wc-progress" id="wc-progress" hidden></p>
+
+        <div class="wc-step" data-step="1">
+          <h2>Is the PC running Windows 10 or Windows 11?</h2>
+          <p class="wc-hint">Not sure? Press <kbd>Win</kbd>+<kbd>R</kbd>, type <code>winver</code> and press Enter.</p>
+          <div class="wc-actions">
+            <button type="button" class="btn btn-primary" data-go="2">Yes</button>
+            <button type="button" class="btn btn-outline" data-go="no-windows">No</button>
+          </div>
+        </div>
+
+        <div class="wc-step" data-step="2">
+          <h2>Does the PC have Bluetooth?</h2>
+          <p class="wc-hint">Open Settings &gt; Bluetooth &amp; devices. If there is a Bluetooth switch, it does. Most laptops have it, many desktops don't.</p>
+          <div class="wc-actions">
+            <button type="button" class="btn btn-primary" data-go="3">Yes</button>
+            <button type="button" class="btn btn-outline" data-go="no-bluetooth">No</button>
+          </div>
+        </div>
+
+        <div class="wc-step" data-step="3">
+          <h2>How do you unlock your screen today?</h2>
+          <div class="wc-actions wc-actions--stack">
+            <button type="button" class="btn btn-outline" data-go="works">I type my password</button>
+            <button type="button" class="btn btn-outline" data-go="4">PIN, fingerprint or face</button>
+            <button type="button" class="btn btn-outline" data-go="4">A security key, like a YubiKey</button>
+          </div>
+        </div>
+
+        <div class="wc-step" data-step="4">
+          <h2>Does your lock screen offer a password option?</h2>
+          <p class="wc-hint">Press <kbd>Win</kbd>+<kbd>L</kbd> to lock the screen, click <strong>Sign-in options</strong> and look for the key icon, the one for signing in with a password. Then sign back in as usual.</p>
+          <div class="wc-actions">
+            <button type="button" class="btn btn-primary" data-go="works">Yes, there is a key icon</button>
+            <button type="button" class="btn btn-outline" data-go="5">No</button>
+          </div>
+        </div>
+
+        <div class="wc-step prose" data-step="5">
+          <h2>Test your password with one command</h2>
+          <p>Windows may still have a password for your account even if the lock screen doesn't show it. Ask Windows directly: right-click Start, open Terminal (or PowerShell), paste the lines below and press Enter. When asked, type your Windows password, not your PIN.</p>
+        <div class="wc-cmd">
+          <div class="wc-cmd-bar"><span>PowerShell</span><button type="button" class="wc-cmd-copy" data-copy-target="wc-cmd-text" hidden>Copy</button></div>
+          <pre><code id="wc-cmd-text">&amp; {
+Add-Type -Namespace Imk -Name Logon -MemberDefinition @'
+[DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+static extern bool LogonUser(string u, string d, string p,
+  int type, int prov, out IntPtr h);
+[DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+public static int Check(string u, string d, string p) {
+  IntPtr h; if (LogonUser(u, d, p, 7, 0, out h)) { CloseHandle(h); return 0; }
+  return Marshal.GetLastWin32Error();
+}
+'@
+$u = $env:USERNAME; $d = $env:USERDOMAIN
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+if ($sid -like 'S-1-12-1-*') { $u = whoami /upn; $d = 'AzureAD' }
+$p = Read-Host "Windows password for $d\$u (not your PIN)" -AsSecureString
+$e = [Imk.Logon]::Check($u, $d, [Net.NetworkCredential]::new('', $p).Password)
+if ($e -eq 0) { 'Result: OK' } else { "Result: error $e" }
+}</code></pre>
+        </div>
+        <p>What it does: it asks Windows, through <code>LogonUser</code>, whether this password unlocks your account. It is the same check the immurok app runs before it saves your password. The password stays on your PC. Nothing is downloaded, saved or sent anywhere, and nothing on the PC changes. A wrong password counts as one failed sign-in, the same as mistyping it at the lock screen.</p>
+          <p>The last line tells you the answer:</p>
+        <table class="wc-table">
+          <thead><tr><th>If you see</th><th>It means</th></tr></thead>
+          <tbody>
+            <tr><td><code>Result: OK</code></td><td>Windows accepts the password. Fingerprint unlock will work.</td></tr>
+            <tr><td><code>Result: error 1326</code></td><td>Wrong password, or you typed your PIN. Microsoft account: Windows checks the password it last saw on this PC, so if you changed it online or have only ever used a PIN here, sign in once at the lock screen with the password (Sign-in options, key icon) and test again. No password at all (passkey-only work account): fingerprint unlock can't work.</td></tr>
+            <tr><td><code>Result: error 1327</code></td><td>The account has no password. Set one in Settings &gt; Accounts &gt; Sign-in options &gt; Password, then test again.</td></tr>
+            <tr><td><code>Result: error 1330</code> or <code>1907</code></td><td>The password has expired or must be changed. Change it, then test again.</td></tr>
+            <tr><td><code>Result: error 1311</code></td><td>Work account that can't reach the company's sign-in server. Connect to the office network or VPN and test again.</td></tr>
+            <tr><td>Red text mentioning <code>language mode</code></td><td>Your IT department has locked down PowerShell. This is a managed work PC; ask IT before buying.</td></tr>
+            <tr><td>Any other number</td><td>Not sure. <a href="/contact/">Send us the number</a> and we will tell you.</td></tr>
+          </tbody>
+        </table>
+          <div class="wc-actions">
+            <a class="btn btn-primary" href="/ik-1/">Got Result: OK? Pre-order IK-1 &middot; US$69</a>
+          </div>
+        </div>
+
+        <div class="wc-step wc-end wc-end--no" data-step="no-windows">
+          <h2>immurok needs Windows 10 or 11</h2>
+          <p>It does not run on Windows 7, 8 or older. If you update to Windows 10 or 11 later, come back and check again.</p>
+        </div>
+
+        <div class="wc-step wc-end wc-end--no" data-step="no-bluetooth">
+          <h2>immurok needs Bluetooth</h2>
+          <p>The key talks to your PC over Bluetooth Low Energy. A USB Bluetooth adapter, version 4.0 or newer, adds it to any PC. Once you have one, check again.</p>
+        </div>
+
+        <div class="wc-step wc-end wc-end--ok" data-step="works">
+          <h2>immurok will work on this PC</h2>
+          <p>You sign in with a password, so immurok can unlock your screen. You save that password in the immurok app once; after that, a touch does the typing.</p>
+          <div class="wc-actions">
+            <a class="btn btn-primary" href="/ik-1/">Pre-order IK-1 &middot; US$69</a>
+            <a class="btn btn-outline" href="/download/">Download the Windows app</a>
+          </div>
+        </div>
+
+        <div class="wc-nav" id="wc-nav" hidden>
+          <button type="button" class="wc-link" data-back>&larr; Back</button>
+          <button type="button" class="wc-link" data-restart>Start over</button>
+        </div>
+      </div>
+      <noscript><p class="wc-noscript">This check needs JavaScript. In short: you need Windows 10 or 11, Bluetooth (a USB adapter works), and a Windows password you know.</p></noscript>
+
+      <div class="prose wc-more">
+        <h2>Common questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Why does immurok need my Windows password?</summary>
+            <p><strong>Your touch unlocks it, and immurok types it in for you.</strong> immurok adds a sign-in option to the Windows lock screen. After a fingerprint match it hands Windows your account password, which you save in the app once. Windows does not let other software use a PIN or Windows Hello this way, so an account without a password can't be unlocked by immurok.</p>
+          </details>
+          <details class="faq-item">
+            <summary>My desktop has no Bluetooth. Can I still use it?</summary>
+            <p><strong>Yes, with a USB Bluetooth adapter.</strong> Any Bluetooth 4.0 or newer adapter that supports Bluetooth Low Energy works. Most cheap Bluetooth 5 adapters do.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does it work with a Microsoft account?</summary>
+            <p><strong>Yes.</strong> Use the password of your Microsoft account, the one you use on outlook.com. If you made the account passwordless, turn that off at account.microsoft.com first.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does it work in S mode?</summary>
+            <p><strong>Not in S mode.</strong> S mode only installs apps from the Microsoft Store. Switching out is free in Settings &gt; System &gt; Activation, but it can't be undone.</p>
+          </details>
+        </div>
+
+        <p class="wc-more-link">More about immurok on <a href="/windows/">Windows</a>.</p>
+      </div>
+    </div>
+  </section>

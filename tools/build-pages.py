@@ -228,31 +228,7 @@ FOOTER = '''  <footer class="footer">
   </footer>''' % (FOOTER_COLS, datetime.date.today().year)
 
 # The order panel shop.js drives. Same markup as index.html, absolute paths.
-ORDER_DRAWER = '''  <dialog class="order-limits" aria-labelledby="order-limits-title" aria-describedby="order-limits-description">
-    <h2 id="order-limits-title">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10.3 4a2 2 0 0 1 3.4 0l8 14A2 2 0 0 1 20 21H4a2 2 0 0 1-1.7-3Z"/><path d="M12 9v4m0 4h.01"/>
-      </svg>
-      Before you pre-order
-    </h2>
-    <div id="order-limits-description">
-      <p>IK-1 doesn&rsquo;t support screen unlock on these devices.</p>
-      <ul>
-        <li><strong>Mac</strong> &mdash; Work or school Macs using <strong>Platform SSO</strong>, for example through Microsoft Entra ID.</li>
-        <li><strong>Windows</strong> &mdash; PCs that require a <strong>hardware token</strong> such as a YubiKey for Windows sign-in.</li>
-      </ul>
-      <p>If either applies, please don&rsquo;t buy IK-1 for screen unlock. Unsure? Ask your IT team.</p>
-    </div>
-    <label class="order-limits-check">
-      <input type="checkbox" required autocomplete="off" autofocus>
-      I confirm that neither situation applies to my computer.
-    </label>
-    <div class="order-limits-actions">
-      <button type="button" class="btn btn-outline" data-cancel-order>Cancel</button>
-      <button type="button" class="btn btn-primary" data-continue-order disabled>Continue to order</button>
-    </div>
-  </dialog>
-  <div class="order-backdrop" hidden></div>
+ORDER_DRAWER = '''  <div class="order-backdrop" hidden></div>
   <aside class="order-drawer" role="dialog" aria-modal="true" aria-labelledby="order-title" aria-hidden="true" hidden>
     <div class="order-head">
       <h3 id="order-title">Your order</h3>
@@ -260,7 +236,7 @@ ORDER_DRAWER = '''  <dialog class="order-limits" aria-labelledby="order-limits-t
     </div>
     <p class="order-preorder">
       <strong>This is a pre-order &mdash; the IK-1 is not in stock today.</strong>
-      Kickstarter rewards are shipping now. An order placed today ships in
+      An order placed today ships in
       <strong>about 30 days</strong>. Cancel for a full refund any time before it ships.
     </p>
     <div class="order-item">
@@ -289,6 +265,8 @@ ORDER_DRAWER = '''  <dialog class="order-limits" aria-labelledby="order-limits-t
       </div>
       <select name="variant" aria-label="Color" hidden>
         <option value="gid://shopify/ProductVariant/52879802499359">Silver</option>
+        <option value="gid://shopify/ProductVariant/53527859822879">Starlight</option>
+        <option value="gid://shopify/ProductVariant/53527859855647">Sky Blue</option>
       </select>
       <select name="qty" aria-label="Quantity" hidden>
         <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
@@ -315,9 +293,18 @@ ORDER_DRAWER = '''  <dialog class="order-limits" aria-labelledby="order-limits-t
         <div><dt>Shipping</dt><dd class="order-shipping">Calculated at checkout</dd></div>
         <div class="order-total-row"><dt>Total</dt><dd class="order-total">US$69</dd></div>
       </dl>
-      <div class="buy-shipping" hidden></div>
+      <div class="buy-shipping">
+        <label>
+          <input type="checkbox" name="preorder" required autocomplete="off">
+          <span>This pre-order ships in about 30 days.<span class="delivery-estimate"></span></span>
+        </label>
+        <label>
+          <input type="checkbox" name="compatibility" required autocomplete="off">
+          <span>I don&rsquo;t use Platform SSO or a YubiKey to unlock my system.</span>
+        </label>
+      </div>
       <a class="btn btn-primary btn-cta buy-btn" href="https://checkout.immurok.com/cart/52879802499359:1" rel="noopener">Continue to checkout</a>
-      <p class="buy-note">Pre-order &mdash; ships in about 30 days. Cancel for a full refund any time before it ships.</p>
+      <p class="buy-note buy-shipping-fine" hidden></p>
     </div>
   </aside>'''
 
