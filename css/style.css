@@ -1026,10 +1026,8 @@ img.nav-logo-mark { display: none; }
 }
 
 .compat-block {
-  margin-bottom: 64px;
+  margin-bottom: 32px;
 }
-
-.compat-block:last-child { margin-bottom: 0; }
 
 .compat-label {
   font-size: 22px;
@@ -1043,7 +1041,7 @@ img.nav-logo-mark { display: none; }
 .compat-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  gap: 10px 20px;
   max-width: 1100px;
   margin: 0 auto;
 }
@@ -1059,7 +1057,7 @@ img.nav-logo-mark { display: none; }
 .compat-card {
   background: transparent;
   border: 0;
-  padding: 32px 24px;
+  padding: 16px 24px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1103,7 +1101,9 @@ img.nav-logo-mark { display: none; }
 
 .compat-sub {
   font-size: 14px;
-  color: var(--text-muted);
+  color: #97581e;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* ═════════════════════════ HOW IT WORKS ═════════════════════════ */
@@ -2708,12 +2708,12 @@ body.order-open { overflow: hidden; }
      generous desktop spacing so the section isn't a sparse, tall scroll. */
   .section-compat { padding: 72px 20px; }
   .section-compat .section-header { margin-bottom: 36px; }
-  .compat-block { margin-bottom: 32px; }
+  .compat-block { margin-bottom: 16px; }
   .compat-row,
-  .compat-row--mac { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .compat-row--mac { grid-template-columns: 1fr 1fr; gap: 4px 8px; }
   .compat-row--four { grid-template-columns: 1fr 1fr; }
   .compat-row--four .compat-card--more { grid-column: span 2; }
-  .compat-card { padding: 20px 12px; gap: 10px; }
+  .compat-card { padding: 10px 12px; gap: 10px; }
   .compat-logo,
   .compat-logo--lg { width: 72px; height: 72px; }
 
